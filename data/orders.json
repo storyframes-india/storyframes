@@ -1,0 +1,79 @@
+[
+  {
+    "id": "ORD-1796482482303",
+    "name": "Test Customer",
+    "email": "test@example.com",
+    "phone": "+91 99999 00000",
+    "address": "123 Test Street, Apt 1",
+    "city": "Coimbatore",
+    "state": "Tamil Nadu",
+    "pincode": "641001",
+    "items": [
+      {
+        "id": "1",
+        "name": "Golden Hour",
+        "material": "Maple Wood · Gold Finish",
+        "price": 1499,
+        "quantity": 1,
+        "imageUrl": "https://picsum.photos/seed/golden-hour-art/600/750"
+      }
+    ],
+    "subtotal": 1499,
+    "status": "confirmed",
+    "createdAt": "2026-12-05T14:54:42.303Z"
+  },
+  {
+    "id": "ORD-1796482636250",
+    "name": "Praveen Dhanapal",
+    "email": "praveendhanapal7@gmail.com",
+    "phone": "+919361045774",
+    "address": "Ondipudur",
+    "city": "Coimbatore",
+    "state": "Tamil Nadu",
+    "pincode": "641016",
+    "items": [
+      {
+        "id": "2",
+        "name": "Forest Edge",
+        "material": "Walnut Wood · Matte",
+        "price": 1899,
+        "quantity": 1,
+        "imageUrl": "https://picsum.photos/seed/forest-edge-art/600/750"
+      },
+      {
+        "id": "1",
+        "name": "Golden Hour",
+        "material": "Maple Wood · Gold Finish",
+        "price": 1499,
+        "quantity": 1,
+        "imageUrl": "https://picsum.photos/seed/golden-hour-art/600/750"
+      }
+    ],
+    "subtotal": 3398,
+    "status": "confirmed",
+    "createdAt": "2026-12-05T14:57:16.250Z"
+  },
+  {
+    "id": "ORD-1796482977817",
+    "name": "Praveen Dhanapal",
+    "email": "praveendhanapal7@gmail.com",
+    "phone": "+919361045774",
+    "address": "Ondipudur",
+    "city": "Coimbatore",
+    "state": "Tamil Nadu",
+    "pincode": "641016",
+    "items": [
+      {
+        "id": "1",
+        "name": "Golden Hour",
+        "material": "Maple Wood · Gold Finish",
+        "price": 1499,
+        "quantity": 1,
+        "imageUrl": "https://picsum.photos/seed/golden-hour-art/600/750"
+      }
+    ],
+    "subtotal": 1499,
+    "status": "confirmed",
+    "createdAt": "2026-12-05T15:02:57.817Z"
+  }
+]
