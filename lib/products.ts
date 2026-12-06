@@ -1,20 +1,13 @@
-import { promises as fs } from "fs"
-import path from "path"
 import { Product } from "@/types"
-
-const DATA_FILE = path.join(process.cwd(), "data", "products.json")
+import { redis, KEYS } from "@/lib/redis"
 
 async function readProducts(): Promise<Product[]> {
-  try {
-    const raw = await fs.readFile(DATA_FILE, "utf-8")
-    return JSON.parse(raw) as Product[]
-  } catch {
-    return []
-  }
+  const data = await redis.get<Product[]>(KEYS.products)
+  return data ?? []
 }
 
 async function writeProducts(products: Product[]): Promise<void> {
-  await fs.writeFile(DATA_FILE, JSON.stringify(products, null, 2), "utf-8")
+  await redis.set(KEYS.products, products)
 }
 
 export async function getProducts(): Promise<Product[]> {

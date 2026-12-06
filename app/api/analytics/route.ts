@@ -1,11 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
-import { promises as fs } from "fs"
-import path from "path"
-
-const FILE = path.join(process.cwd(), "data", "analytics.json")
+import { redis, KEYS } from "@/lib/redis"
 
 async function readEvents() {
-  try { return JSON.parse(await fs.readFile(FILE, "utf8")) } catch { return [] }
+  return (await redis.get<object[]>(KEYS.analytics)) ?? []
 }
 
 export async function POST(req: NextRequest) {
@@ -20,7 +17,7 @@ export async function POST(req: NextRequest) {
     }
     const events = await readEvents()
     events.push({ eventType, productId, timestamp: new Date().toISOString() })
-    await fs.writeFile(FILE, JSON.stringify(events, null, 2))
+    await redis.set(KEYS.analytics, events)
     return NextResponse.json({ success: true })
   } catch {
     return NextResponse.json({ error: "Failed to record event" }, { status: 500 })

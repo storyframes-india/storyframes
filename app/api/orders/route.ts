@@ -1,17 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
-import { promises as fs } from "fs"
-import path from "path"
+import { redis, KEYS } from "@/lib/redis"
 import { sendOrderConfirmation } from "@/lib/email"
 
-const FILE = path.join(process.cwd(), "data", "orders.json")
-
 async function readOrders() {
-  try {
-    const raw = await fs.readFile(FILE, "utf8")
-    return JSON.parse(raw)
-  } catch {
-    return []
-  }
+  return (await redis.get<object[]>(KEYS.orders)) ?? []
 }
 
 export async function POST(req: NextRequest) {
@@ -34,9 +26,8 @@ export async function POST(req: NextRequest) {
       createdAt: new Date().toISOString(),
     }
     orders.push(order)
-    await fs.writeFile(FILE, JSON.stringify(orders, null, 2))
+    await redis.set(KEYS.orders, orders)
 
-    // Send confirmation email (non-blocking — don't fail the order if email fails)
     sendOrderConfirmation(order).catch(() => {})
 
     return NextResponse.json({ success: true, orderId: order.id }, { status: 201 })
