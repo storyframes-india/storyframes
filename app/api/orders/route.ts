@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     orders.push(order)
     await redis.set(KEYS.orders, orders)
 
-    sendOrderConfirmation(order).catch(() => {})
+    await sendOrderConfirmation(order).catch(() => {})
 
     return NextResponse.json({ success: true, orderId: order.id }, { status: 201 })
   } catch {
