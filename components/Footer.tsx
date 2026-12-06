@@ -23,10 +23,10 @@ export default function Footer() {
     {
       heading: "Support",
       links: [
-        { label: "FAQ", href: "/contact" },
-        { label: "Shipping", href: "/contact" },
-        { label: "Returns", href: "/contact" },
         { label: "Contact Us", href: "/contact" },
+        { label: "Cancellation Policy", href: "/policies/cancellation" },
+        { label: "Terms & Conditions", href: "/policies/terms" },
+        { label: "Privacy Policy", href: "/policies/privacy" },
       ],
     },
   ]

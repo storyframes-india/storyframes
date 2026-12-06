@@ -6,9 +6,15 @@ import { Product } from "@/types"
 import AddToCartButton from "@/components/AddToCartButton"
 import TrackView from "@/components/TrackView"
 
+export const dynamicParams = true
+
 export async function generateStaticParams() {
-  const products = await getProducts()
-  return products.map((p) => ({ id: p.id }))
+  try {
+    const products = await getProducts()
+    return products.map((p) => ({ id: p.id }))
+  } catch {
+    return []
+  }
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
