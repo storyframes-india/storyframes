@@ -1,4 +1,4 @@
-export type Category = "Wood" | "Metal" | "Gallery"
+export type Category = "Religious" | "Room Aesthetics" | "Gifting" | "Motivation Quotes"
 
 export interface Product {
   id: string

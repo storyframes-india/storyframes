@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing required fields." }, { status: 400 })
     }
 
-    const validCategories: Category[] = ["Wood", "Metal", "Gallery"]
+    const validCategories: Category[] = ["Religious", "Room Aesthetics", "Gifting", "Motivation Quotes"]
     if (!validCategories.includes(category)) {
       return NextResponse.json({ error: "Invalid category." }, { status: 400 })
     }

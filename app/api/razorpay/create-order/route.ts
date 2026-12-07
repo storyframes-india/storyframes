@@ -17,7 +17,8 @@ export async function POST(req: NextRequest) {
     })
 
     return NextResponse.json({ orderId: order.id, amount: order.amount })
-  } catch {
-    return NextResponse.json({ error: "Failed to create payment order" }, { status: 500 })
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err)
+    return NextResponse.json({ error: "Failed to create payment order", detail: msg }, { status: 500 })
   }
 }

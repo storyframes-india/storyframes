@@ -2,9 +2,11 @@ import { notFound } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
 import { getProduct, getProducts } from "@/lib/products"
-import { Product } from "@/types"
 import AddToCartButton from "@/components/AddToCartButton"
 import TrackView from "@/components/TrackView"
+import RecommendedProducts from "@/components/RecommendedProducts"
+import { redis, KEYS } from "@/lib/redis"
+import { scoreRecommendations, pickTopRecommendations } from "@/lib/recommendations"
 
 export const dynamicParams = true
 
@@ -29,12 +31,17 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const [product, allProducts] = await Promise.all([getProduct(id), getProducts()])
+  const [product, allProducts, rawEvents] = await Promise.all([
+    getProduct(id),
+    getProducts(),
+    redis.get<object[]>(KEYS.analytics).catch(() => [] as object[]),
+  ])
   if (!product) notFound()
 
-  const related = allProducts
-    .filter((p) => p.id !== product.id && p.category === product.category)
-    .slice(0, 4)
+  const events = ((rawEvents ?? []) as Array<{ eventType: "click" | "add_to_cart"; productId: string; timestamp: string }>)
+  const candidates = allProducts.filter((p) => p.id !== product.id)
+  const scored = scoreRecommendations(product, candidates, events)
+  const recommended = pickTopRecommendations(scored, product.category, 4)
 
   return (
     <>
@@ -161,57 +168,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </div>
       </section>
 
-      {/* Related Products */}
-      {related.length > 0 && (
-        <section className="px-6 md:px-12 py-20 border-t border-[var(--border)]" style={{ background: "var(--bg)" }}>
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-end justify-between mb-10">
-              <div>
-                <p className="label mb-3">Same Collection</p>
-                <h2
-                  style={{ fontFamily: "var(--font-cormorant)" }}
-                  className="text-[clamp(28px,3.5vw,42px)] font-light leading-[1.1] tracking-tight text-[var(--ink)]"
-                >
-                  You may also <em className="italic text-[var(--gold)]">love</em>
-                </h2>
-              </div>
-              <Link
-                href="/collection"
-                className="hidden md:inline-flex text-[12px] uppercase tracking-[0.07em] text-[var(--muted)] hover:text-[var(--ink)] transition-colors border-b border-[var(--border)] pb-px"
-              >
-                View All
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-              {related.map((p) => <RelatedCard key={p.id} product={p} />)}
-            </div>
-          </div>
-        </section>
+      {/* Recommendations */}
+      {recommended.length > 0 && (
+        <RecommendedProducts
+          recommended={recommended}
+          currentProductId={product.id}
+        />
       )}
     </>
   )
 }
 
-function RelatedCard({ product }: { product: Product }) {
-  return (
-    <Link href={`/collection/${product.id}`} className="group block">
-      <div
-        className="relative overflow-hidden rounded-xl aspect-[3/4] mb-3 transition-transform duration-500 group-hover:scale-[1.02]"
-        style={{ background: product.bg, border: `8px solid ${product.borderColor}` }}
-      >
-        <Image
-          src={product.imageUrl}
-          alt={product.name}
-          fill
-          className="object-cover"
-          sizes="(max-width: 768px) 50vw, 25vw"
-        />
-      </div>
-      <p className="text-[14px] font-medium text-[var(--ink)] group-hover:text-[var(--gold)] transition-colors">
-        {product.name}
-      </p>
-      <p className="text-[12px] text-[var(--muted)] mt-0.5">{product.material}</p>
-      <p className="text-[13px] text-[var(--ink)] mt-1 font-medium">₹{product.price.toLocaleString("en-IN")}</p>
-    </Link>
-  )
-}
