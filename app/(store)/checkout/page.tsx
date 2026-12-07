@@ -1,12 +1,19 @@
 "use client"
 
-import { useState, FormEvent } from "react"
+import { useState, useEffect, FormEvent } from "react"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
 import { useCart } from "@/context/CartContext"
 
-const SHIPPING = 0 // free shipping
+declare global {
+  interface Window {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    Razorpay: new (options: Record<string, any>) => { open(): void }
+  }
+}
+
+const SHIPPING = 0
 
 export default function CheckoutPage() {
   const { items, total, clearCart } = useCart()
@@ -17,36 +24,77 @@ export default function CheckoutPage() {
   const [form, setForm] = useState({
     name: "", email: "", phone: "",
     address: "", city: "", state: "", pincode: "",
-    paymentMethod: "cod",
   })
 
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }))
+
+  useEffect(() => {
+    const script = document.createElement("script")
+    script.src = "https://checkout.razorpay.com/v1/checkout.js"
+    script.async = true
+    document.body.appendChild(script)
+    return () => { document.body.removeChild(script) }
+  }, [])
+
+  const grandTotal = total + SHIPPING
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (items.length === 0) return
     setError("")
     setLoading(true)
+
+    const orderItems = items.map((i) => ({
+      id: i.id, name: i.name, material: i.material,
+      price: i.price, quantity: i.quantity, imageUrl: i.imageUrl,
+    }))
+
     try {
-      const res = await fetch("/api/orders", {
+      const rzpRes = await fetch("/api/razorpay/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-          items: items.map((i) => ({
-            id: i.id, name: i.name, material: i.material,
-            price: i.price, quantity: i.quantity, imageUrl: i.imageUrl,
-          })),
-          subtotal: total,
-        }),
+        body: JSON.stringify({ amount: grandTotal }),
       })
-      const data = await res.json()
-      if (!res.ok) { setError(data.error || "Failed to place order."); return }
-      clearCart()
-      router.push(`/order-confirmation?id=${data.orderId}`)
+      const rzpData = await rzpRes.json()
+      if (!rzpRes.ok) { setError(rzpData.error || "Payment initialisation failed."); setLoading(false); return }
+
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: rzpData.amount,
+        currency: "INR",
+        name: "StoryFrames",
+        description: "Handcrafted Photo Frames",
+        image: "https://www.storyframes.in/icon.png",
+        order_id: rzpData.orderId,
+        prefill: { name: form.name, email: form.email, contact: form.phone },
+        theme: { color: "#C9A05A" },
+        handler: async (response: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string }) => {
+          const verifyRes = await fetch("/api/razorpay/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ...response,
+              orderData: {
+                name: form.name, email: form.email, phone: form.phone,
+                address: form.address, city: form.city, state: form.state, pincode: form.pincode,
+                items: orderItems,
+                subtotal: total,
+                paymentMethod: "online",
+              },
+            }),
+          })
+          const verifyData = await verifyRes.json()
+          if (!verifyRes.ok) { setError(verifyData.error || "Payment verification failed."); setLoading(false); return }
+          clearCart()
+          router.push(`/order-confirmation?id=${verifyData.orderId}`)
+        },
+        modal: { ondismiss: () => setLoading(false) },
+      }
+
+      const rzp = new window.Razorpay(options)
+      rzp.open()
     } catch {
       setError("Something went wrong. Please try again.")
-    } finally {
       setLoading(false)
     }
   }
@@ -67,8 +115,6 @@ export default function CheckoutPage() {
       </div>
     )
   }
-
-  const grandTotal = total + SHIPPING
 
   return (
     <div className="min-h-screen" style={{ background: "var(--surface)" }}>
@@ -110,61 +156,17 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          {/* Payment */}
-          <div className="p-7 rounded-2xl border border-[var(--border)]" style={{ background: "var(--bg)" }}>
-            <h2 style={{ fontFamily: "var(--font-cormorant)" }} className="text-[22px] font-light text-[var(--ink)] mb-6">Payment Method</h2>
-            <div className="flex flex-col gap-3">
-              {[
-                { value: "cod", label: "Cash on Delivery", desc: "Pay when your frames arrive." },
-                { value: "upi", label: "UPI / QR", desc: "Pay via PhonePe, GPay, or any UPI app." },
-                { value: "card", label: "Credit / Debit Card", desc: "Visa, Mastercard, RuPay accepted." },
-              ].map(({ value, label, desc }) => (
-                <label
-                  key={value}
-                  className="flex items-start gap-4 p-4 rounded-xl border cursor-pointer transition-all"
-                  style={{
-                    borderColor: form.paymentMethod === value ? "var(--gold)" : "var(--border)",
-                    background: form.paymentMethod === value ? "rgba(201,160,90,0.06)" : "transparent",
-                  }}
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    value={value}
-                    checked={form.paymentMethod === value}
-                    onChange={() => set("paymentMethod", value)}
-                    className="mt-0.5 accent-[#C9A05A]"
-                  />
-                  <div>
-                    <p className="text-[14px] font-medium text-[var(--ink)]">{label}</p>
-                    <p className="text-[12px] text-[var(--muted)] mt-0.5">{desc}</p>
-                  </div>
-                </label>
-              ))}
+          {/* Payment info */}
+          <div className="p-7 rounded-2xl border border-[var(--gold)]/30" style={{ background: "rgba(201,160,90,0.04)" }}>
+            <div className="flex items-center gap-3 mb-2">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--gold)]">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              <p className="text-[14px] font-medium text-[var(--ink)]">Secure Payment via Razorpay</p>
             </div>
-
-            {form.paymentMethod === "upi" && (
-              <div className="mt-5 p-4 rounded-xl border border-[var(--border)] text-center" style={{ background: "var(--surface)" }}>
-                <p className="text-[13px] text-[var(--muted)] mb-3">Scan to pay after placing order</p>
-                <div className="w-28 h-28 mx-auto rounded-lg bg-[var(--border)] flex items-center justify-center">
-                  <span className="text-[11px] text-[var(--muted)]">QR Code</span>
-                </div>
-                <p className="text-[12px] text-[var(--muted)] mt-2">UPI ID: storyframes@upi</p>
-              </div>
-            )}
-
-            {form.paymentMethod === "card" && (
-              <div className="mt-5 p-5 rounded-xl border border-[var(--border)]" style={{ background: "var(--surface)" }}>
-                <div className="flex flex-col gap-4">
-                  <Field label="Card Number" value="" onChange={() => {}} placeholder="1234 5678 9012 3456" />
-                  <div className="grid grid-cols-2 gap-4">
-                    <Field label="Expiry" value="" onChange={() => {}} placeholder="MM / YY" />
-                    <Field label="CVV" value="" onChange={() => {}} placeholder="123" />
-                  </div>
-                  <Field label="Name on Card" value="" onChange={() => {}} placeholder="Priya Sharma" />
-                </div>
-              </div>
-            )}
+            <p className="text-[13px] text-[var(--muted)] leading-relaxed">
+              UPI · Credit &amp; Debit Cards · Net Banking · Wallets. Your payment information is encrypted and never stored on our servers.
+            </p>
           </div>
 
           {error && <p className="text-red-500 text-[13px]">{error}</p>}
@@ -174,7 +176,7 @@ export default function CheckoutPage() {
             disabled={loading}
             className="w-full bg-[var(--ink)] text-[var(--bg)] text-[14px] font-medium tracking-[0.04em] uppercase py-5 rounded-full hover:opacity-70 transition-opacity disabled:opacity-50"
           >
-            {loading ? "Placing Order…" : `Place Order · ₹${grandTotal.toLocaleString("en-IN")}`}
+            {loading ? "Opening Payment…" : `Pay ₹${grandTotal.toLocaleString("en-IN")} Securely`}
           </button>
         </form>
 
