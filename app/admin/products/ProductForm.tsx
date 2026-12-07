@@ -71,6 +71,9 @@ const CATEGORIES: { id: Category; label: string; subtitle: string; icon: React.R
   },
 ]
 
+const MAX_IMAGES = 5
+const MIN_IMAGES = 2
+
 export function ProductForm({ mode, product }: Props) {
   const router = useRouter()
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -80,7 +83,7 @@ export function ProductForm({ mode, product }: Props) {
     price: product?.price?.toString() ?? "",
     category: (product?.category ?? "Religious") as Category,
     description: product?.description ?? "",
-    imageUrl: product?.imageUrl ?? "",
+    imageUrls: product?.imageUrls ?? [] as string[],
     bg: product?.bg ?? "#F4F0EA",
     borderColor: product?.borderColor ?? "#C9A05A",
     inStock: product?.inStock ?? true,
@@ -92,7 +95,10 @@ export function ProductForm({ mode, product }: Props) {
   const [uploadError, setUploadError] = useState("")
   const [dragOver, setDragOver] = useState(false)
 
+  const canAddMore = form.imageUrls.length < MAX_IMAGES
+
   const handleFileUpload = async (file: File) => {
+    if (!canAddMore) return
     setUploading(true)
     setUploadError("")
     try {
@@ -101,24 +107,31 @@ export function ProductForm({ mode, product }: Props) {
       const res = await fetch("/api/upload", { method: "POST", body: fd })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || "Upload failed")
-      setForm((prev) => ({ ...prev, imageUrl: data.url }))
+      setForm((prev) => ({ ...prev, imageUrls: [...prev.imageUrls, data.url] }))
     } catch (err: unknown) {
       setUploadError(err instanceof Error ? err.message : "Upload failed")
     } finally {
       setUploading(false)
+      if (fileInputRef.current) fileInputRef.current.value = ""
     }
   }
 
   const handleFilePick = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) handleFileUpload(file)
+    const files = Array.from(e.target.files ?? [])
+    const remaining = MAX_IMAGES - form.imageUrls.length
+    files.slice(0, remaining).forEach(handleFileUpload)
   }
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
     setDragOver(false)
-    const file = e.dataTransfer.files?.[0]
-    if (file) handleFileUpload(file)
+    const files = Array.from(e.dataTransfer.files)
+    const remaining = MAX_IMAGES - form.imageUrls.length
+    files.slice(0, remaining).forEach(handleFileUpload)
+  }
+
+  const removeImage = (idx: number) => {
+    setForm((prev) => ({ ...prev, imageUrls: prev.imageUrls.filter((_, i) => i !== idx) }))
   }
 
   const handleChange = (
@@ -137,8 +150,8 @@ export function ProductForm({ mode, product }: Props) {
       setError("Please fill in all required fields.")
       return
     }
-    if (!form.imageUrl) {
-      setError("Please upload a product photo.")
+    if (form.imageUrls.length < MIN_IMAGES) {
+      setError(`Please upload at least ${MIN_IMAGES} product photos.`)
       return
     }
     if (uploading) {
@@ -244,62 +257,70 @@ export function ProductForm({ mode, product }: Props) {
         </div>
       </div>
 
-      {/* Product Image Upload */}
+      {/* Product Images Upload */}
       <div className="p-6 rounded-xl border border-[var(--border)]" style={{ background: "var(--bg)" }}>
-        <h2 style={{ fontFamily: "var(--font-cormorant)" }} className="text-[20px] font-light text-[var(--ink)] mb-1">
-          Product Photo
-        </h2>
-        <p className="text-[12px] text-[var(--muted)] mb-5">Upload a photo for this product. JPG, PNG, WebP — max 5 MB.</p>
+        <div className="flex items-center justify-between mb-1">
+          <h2 style={{ fontFamily: "var(--font-cormorant)" }} className="text-[20px] font-light text-[var(--ink)]">
+            Product Photos
+          </h2>
+          <span className="text-[12px] text-[var(--muted)]">
+            {form.imageUrls.length} / {MAX_IMAGES}
+            {form.imageUrls.length < MIN_IMAGES && (
+              <span className="ml-1 text-amber-600">(min {MIN_IMAGES} required)</span>
+            )}
+          </span>
+        </div>
+        <p className="text-[12px] text-[var(--muted)] mb-5">
+          Upload {MIN_IMAGES}–{MAX_IMAGES} photos. First photo is the main display image. JPG, PNG, WebP — max 5 MB each.
+        </p>
 
-        {/* Upload zone */}
-        <div
-          onClick={() => fileInputRef.current?.click()}
-          onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={handleDrop}
-          className="relative cursor-pointer rounded-xl border-2 border-dashed transition-all duration-200 overflow-hidden"
-          style={{
-            borderColor: dragOver ? "var(--gold)" : "var(--border)",
-            background: dragOver ? "rgba(201,160,90,0.05)" : "var(--surface)",
-            minHeight: form.imageUrl ? "auto" : "180px",
-          }}
-        >
-          {form.imageUrl ? (
-            /* Preview */
-            <div className="relative w-full" style={{ aspectRatio: "4/3" }}>
-              <Image
-                src={form.imageUrl}
-                alt="Product preview"
-                fill
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, 50vw"
-              />
-              {/* Change photo overlay */}
-              <div className="absolute inset-0 bg-[var(--ink)]/0 hover:bg-[var(--ink)]/40 transition-all flex items-center justify-center group">
-                <span className="opacity-0 group-hover:opacity-100 transition-opacity text-[var(--bg)] text-[13px] font-medium uppercase tracking-[0.07em] flex items-center gap-2">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
-                    <polyline points="17 8 12 3 7 8"/>
-                    <line x1="12" y1="3" x2="12" y2="15"/>
-                  </svg>
-                  Change photo
+        {/* Uploaded images grid */}
+        {form.imageUrls.length > 0 && (
+          <div className="grid grid-cols-3 md:grid-cols-5 gap-3 mb-4">
+            {form.imageUrls.map((url, idx) => (
+              <div key={url} className="relative group rounded-lg overflow-hidden aspect-square border border-[var(--border)]">
+                <Image
+                  src={url}
+                  alt={`Photo ${idx + 1}`}
+                  fill
+                  className="object-cover"
+                  sizes="20vw"
+                />
+                {/* Position badge */}
+                <span className="absolute top-1.5 left-1.5 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-semibold"
+                  style={{ background: idx === 0 ? "var(--gold)" : "rgba(44,40,37,0.65)", color: "white" }}>
+                  {idx + 1}
                 </span>
+                {/* Remove button */}
+                <button
+                  type="button"
+                  onClick={() => removeImage(idx)}
+                  className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  style={{ background: "rgba(44,40,37,0.75)" }}
+                >
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
               </div>
-              {/* Remove button */}
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); setForm((prev) => ({ ...prev, imageUrl: "" })) }}
-                className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
-                style={{ background: "rgba(44,40,37,0.75)" }}
-              >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round">
-                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
-              </button>
-            </div>
-          ) : (
-            /* Empty state */
-            <div className="flex flex-col items-center justify-center gap-3 py-12">
+            ))}
+          </div>
+        )}
+
+        {/* Add more zone — only shown when below max */}
+        {canAddMore && (
+          <div
+            onClick={() => fileInputRef.current?.click()}
+            onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={handleDrop}
+            className="cursor-pointer rounded-xl border-2 border-dashed transition-all duration-200"
+            style={{
+              borderColor: dragOver ? "var(--gold)" : "var(--border)",
+              background: dragOver ? "rgba(201,160,90,0.05)" : "var(--surface)",
+            }}
+          >
+            <div className="flex flex-col items-center justify-center gap-3 py-10">
               {uploading ? (
                 <>
                   <div className="w-8 h-8 border-2 border-[var(--gold)] border-t-transparent rounded-full animate-spin" />
@@ -307,35 +328,34 @@ export function ProductForm({ mode, product }: Props) {
                 </>
               ) : (
                 <>
-                  <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: "var(--border)" }}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--muted)]">
+                  <div className="w-11 h-11 rounded-full flex items-center justify-center" style={{ background: "var(--border)" }}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--muted)]">
                       <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
                       <polyline points="17 8 12 3 7 8"/>
                       <line x1="12" y1="3" x2="12" y2="15"/>
                     </svg>
                   </div>
                   <div className="text-center">
-                    <p className="text-[14px] text-[var(--ink)] font-medium">Click to upload</p>
-                    <p className="text-[12px] text-[var(--muted)] mt-0.5">or drag and drop a photo here</p>
+                    <p className="text-[14px] text-[var(--ink)] font-medium">
+                      {form.imageUrls.length === 0 ? "Click to upload photos" : "Add more photos"}
+                    </p>
+                    <p className="text-[12px] text-[var(--muted)] mt-0.5">or drag and drop here</p>
                   </div>
                 </>
               )}
             </div>
-          )}
-        </div>
-
-        {uploading && form.imageUrl && (
-          <p className="mt-2 text-[12px] text-[var(--muted)]">Uploading…</p>
+          </div>
         )}
+
         {uploadError && (
           <p className="mt-2 text-[12px] text-red-500">{uploadError}</p>
         )}
 
-        {/* Hidden file input */}
         <input
           ref={fileInputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp,image/avif"
+          multiple
           className="hidden"
           onChange={handleFilePick}
         />

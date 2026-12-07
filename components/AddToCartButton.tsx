@@ -15,7 +15,7 @@ export default function AddToCartButton({ product }: { product: Product }) {
     name: product.name,
     material: product.material,
     price: product.price,
-    imageUrl: product.imageUrl,
+    imageUrl: product.imageUrls[0] ?? "",
     bg: product.bg,
     borderColor: product.borderColor,
   }

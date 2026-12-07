@@ -10,10 +10,13 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
-    const { name, material, price, category, description, imageUrl, bg, borderColor, inStock, featured } = body
+    const { name, material, price, category, description, imageUrls, bg, borderColor, inStock, featured } = body
 
-    if (!name || !material || !price || !category || !description || !imageUrl) {
+    if (!name || !material || !price || !category || !description) {
       return NextResponse.json({ error: "Missing required fields." }, { status: 400 })
+    }
+    if (!Array.isArray(imageUrls) || imageUrls.length < 2 || imageUrls.length > 5) {
+      return NextResponse.json({ error: "Please upload 2–5 product photos." }, { status: 400 })
     }
 
     const validCategories: Category[] = ["Religious", "Room Aesthetics", "Gifting", "Motivation Quotes"]
@@ -27,7 +30,7 @@ export async function POST(req: NextRequest) {
       price: Number(price),
       category,
       description,
-      imageUrl,
+      imageUrls,
       bg: bg || "#F4F0EA",
       borderColor: borderColor || "#C9A05A",
       inStock: Boolean(inStock),

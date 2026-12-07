@@ -1,9 +1,15 @@
 import { Product } from "@/types"
 import { redis, KEYS } from "@/lib/redis"
 
+type StoredProduct = Omit<Product, "imageUrls"> & { imageUrl?: string; imageUrls?: string[] }
+
 async function readProducts(): Promise<Product[]> {
-  const data = await redis.get<Product[]>(KEYS.products)
-  return data ?? []
+  const data = await redis.get<StoredProduct[]>(KEYS.products)
+  if (!data) return []
+  return data.map((p) => ({
+    ...p,
+    imageUrls: p.imageUrls ?? (p.imageUrl ? [p.imageUrl] : []),
+  }))
 }
 
 async function writeProducts(products: Product[]): Promise<void> {

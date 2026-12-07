@@ -7,7 +7,7 @@ export interface Product {
   price: number
   category: Category
   description: string
-  imageUrl: string
+  imageUrls: string[]
   bg: string
   borderColor: string
   inStock: boolean

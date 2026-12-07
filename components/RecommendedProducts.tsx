@@ -80,7 +80,7 @@ export default function RecommendedProducts({ recommended, currentProductId }: P
                 style={{ background: product.bg, border: `8px solid ${product.borderColor}` }}
               >
                 <Image
-                  src={product.imageUrl}
+                  src={product.imageUrls[0] ?? ""}
                   alt={product.name}
                   fill
                   className="object-cover"

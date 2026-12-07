@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation"
-import Image from "next/image"
 import Link from "next/link"
 import { getProduct, getProducts } from "@/lib/products"
 import AddToCartButton from "@/components/AddToCartButton"
 import TrackView from "@/components/TrackView"
 import RecommendedProducts from "@/components/RecommendedProducts"
+import ProductImageGallery from "@/components/ProductImageGallery"
 import { redis, KEYS } from "@/lib/redis"
 import { scoreRecommendations, pickTopRecommendations } from "@/lib/recommendations"
 
@@ -60,27 +60,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       {/* Main Product */}
       <section className="px-6 md:px-12 py-16" style={{ background: "var(--bg)" }}>
         <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-16 items-start">
-          {/* Image */}
-          <div
-            className="relative overflow-hidden rounded-2xl aspect-[4/5]"
-            style={{ background: product.bg, border: `12px solid ${product.borderColor}` }}
-          >
-            <Image
-              src={product.imageUrl}
-              alt={product.name}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 50vw"
-              priority
-            />
-            {!product.inStock && (
-              <div className="absolute inset-0 bg-[var(--ink)]/40 flex items-center justify-center">
-                <span className="bg-[var(--bg)] text-[var(--ink)] text-[12px] uppercase tracking-[0.1em] font-medium px-5 py-2 rounded-full">
-                  Out of Stock
-                </span>
-              </div>
-            )}
-          </div>
+          {/* Image gallery */}
+          <ProductImageGallery
+            imageUrls={product.imageUrls}
+            productName={product.name}
+            bg={product.bg}
+            borderColor={product.borderColor}
+            inStock={product.inStock}
+          />
 
           {/* Info */}
           <div className="sticky top-24">
