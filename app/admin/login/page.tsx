@@ -13,11 +13,14 @@ export default function AdminLoginPage() {
     e.preventDefault()
     setError("")
     setLoading(true)
+    // Read from DOM directly in case autofill didn't fire React's onChange
+    const inputEl = (e.currentTarget as HTMLFormElement).querySelector('input[type="password"]') as HTMLInputElement
+    const submittedPassword = inputEl?.value || password
     try {
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ password: submittedPassword }),
       })
       if (res.ok) {
         router.push("/admin")
