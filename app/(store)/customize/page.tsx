@@ -83,6 +83,7 @@ export default function CustomizePage() {
   const [showDragHint, setShowDragHint] = useState(true)
   const [imageScale, setImageScale] = useState(1.0)
   const [frameChosen, setFrameChosen] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState(0)
   const [custName, setCustName] = useState("")
   const [custEmail, setCustEmail] = useState("")
   const [custPhone, setCustPhone] = useState("")
@@ -165,13 +166,14 @@ export default function CustomizePage() {
 
   const getPrice = (id: string, fallback: number) => prices[id] ?? fallback
 
-  const handleFile = async (file: File) => {
+  const handleFile = (file: File) => {
     if (!file.type.startsWith("image/")) {
-      setUploadError("Please upload an image (JPG, PNG, etc.)")
+      setUploadError("Please upload an image (JPG, PNG, WebP, etc.)")
       return
     }
     setUploadError("")
     setUploading(true)
+    setUploadProgress(0)
     setImagePreview(URL.createObjectURL(file))
     setImagePosition({ x: 50, y: 50 })
     imageScaleRef.current = 1.0
@@ -182,22 +184,42 @@ export default function CustomizePage() {
 
     const fd = new FormData()
     fd.append("file", file)
-    try {
-      const res = await fetch("/api/upload", { method: "POST", body: fd })
-      const data = await res.json()
-      if (data.url) {
-        setImageUrl(data.url)
-        setStep(2)
-      } else {
-        setUploadError(data.error || "Upload failed. Try again.")
+    const xhr = new XMLHttpRequest()
+    xhr.open("POST", "/api/upload")
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) setUploadProgress(Math.round((e.loaded / e.total) * 100))
+    }
+    xhr.onload = () => {
+      setUploading(false)
+      setUploadProgress(0)
+      try {
+        const data = JSON.parse(xhr.responseText)
+        if (data.url) {
+          setImageUrl(data.url)
+          setStep(2)
+        } else {
+          setUploadError(data.error || `Upload failed (${xhr.status}). Please try again.`)
+          setImagePreview("")
+        }
+      } catch {
+        setUploadError(`Upload failed (${xhr.status}). Please try again.`)
         setImagePreview("")
       }
-    } catch {
-      setUploadError("Upload failed. Try again.")
-      setImagePreview("")
-    } finally {
-      setUploading(false)
     }
+    xhr.onerror = () => {
+      setUploading(false)
+      setUploadProgress(0)
+      setUploadError("Network error — check your connection and try again.")
+      setImagePreview("")
+    }
+    xhr.ontimeout = () => {
+      setUploading(false)
+      setUploadProgress(0)
+      setUploadError("Upload timed out. The file may be too large or your connection too slow.")
+      setImagePreview("")
+    }
+    xhr.timeout = 300000
+    xhr.send(fd)
   }
 
   const handleDrop = (e: React.DragEvent) => {
@@ -348,7 +370,17 @@ export default function CustomizePage() {
                 {uploading ? (
                   <>
                     <div className="w-10 h-10 rounded-full border-2 border-[var(--gold)] border-t-transparent animate-spin" />
-                    <p className="text-[13px] text-[var(--muted)]">Uploading…</p>
+                    <p className="text-[13px] text-[var(--muted)]">
+                      {uploadProgress > 0 ? `Uploading… ${uploadProgress}%` : "Preparing…"}
+                    </p>
+                    {uploadProgress > 0 && (
+                      <div className="w-48 h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{ width: `${uploadProgress}%`, background: "var(--gold)" }}
+                        />
+                      </div>
+                    )}
                   </>
                 ) : (
                   <>
