@@ -13,6 +13,7 @@ export async function POST(req: NextRequest) {
     const res = NextResponse.json({ success: true })
     res.cookies.set("sf_admin_session", "authenticated", {
       httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
       sameSite: "lax",

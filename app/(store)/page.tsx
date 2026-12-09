@@ -84,21 +84,22 @@ function Hero() {
             love
           </h1>
           <p className="text-[16px] text-[var(--muted)] leading-[1.75] max-w-[400px] mb-10">
-            Premium handcrafted frames, built with the finest woods and
-            paired with high-grade prints — made to be displayed and loved for a lifetime.
+            Upload your photo, choose your frame, and we craft it — premium
+            hardwood, high-grade print, delivered to your door. Your memory,
+            beautifully framed.
           </p>
           <div className="flex gap-4 flex-wrap">
             <Link
-              href="/collection"
+              href="/customize"
               className="bg-[var(--ink)] text-[var(--bg)] text-[13px] font-medium tracking-[0.04em] uppercase px-7 py-4 rounded-full hover:opacity-70 transition-opacity"
             >
-              Explore Collection
+              Create Your Frame
             </Link>
             <Link
-              href="/about"
+              href="/frames"
               className="border border-[var(--border)] text-[var(--ink)] text-[13px] tracking-[0.04em] uppercase px-7 py-4 rounded-full hover:border-[var(--ink)] transition-colors"
             >
-              Our Story
+              Explore Collection
             </Link>
           </div>
         </div>
@@ -115,7 +116,7 @@ function Hero() {
               left: 0, top: 20, zIndex: 1,
             }}
           >
-            <Image src="https://picsum.photos/seed/hero-left/310/400" alt="Framed artwork" fill className="object-cover" sizes="155px" />
+            <Image src="https://wyi9exg70taaq7ju.public.blob.vercel-storage.com/products/1796657446679-1_-_Primary.png" alt="Framed artwork" fill className="object-cover" sizes="155px" />
           </div>
 
           {/* Main center frame with photo */}
@@ -128,7 +129,7 @@ function Hero() {
               zIndex: 3,
             }}
           >
-            <Image src="https://picsum.photos/seed/hero-main/540/700" alt="Featured frame" fill className="object-cover" sizes="270px" priority />
+            <Image src="https://wyi9exg70taaq7ju.public.blob.vercel-storage.com/products/1796657521358-1_-_Primary.png" alt="Featured frame" fill className="object-cover" sizes="270px" priority />
           </div>
 
           {/* Front-right frame with photo */}
@@ -141,7 +142,7 @@ function Hero() {
               right: 0, bottom: 30, zIndex: 2,
             }}
           >
-            <Image src="https://picsum.photos/seed/hero-right/290/360" alt="Framed photo" fill className="object-cover" sizes="145px" />
+            <Image src="https://wyi9exg70taaq7ju.public.blob.vercel-storage.com/products/1796657588704-1_-_Primary.png" alt="Framed photo" fill className="object-cover" sizes="145px" />
           </div>
 
           {/* Soft ambient light behind collage */}
@@ -177,8 +178,8 @@ function MarqueeStrip() {
   const items = [
     "Handcrafted Frames",
     "High-Grade Print",
-    "Custom Sizing — Coming Soon",
-    "Free Engraving — Coming Soon",
+    "Custom Frame — Upload Your Photo",
+    "Free Delivery",
     "Sustainable Wood",
     "Artisan Crafted",
   ]
@@ -210,7 +211,6 @@ function ProductCard({ product }: { product: Product }) {
   const mrp = Math.round(product.price * 1.35 / 100) * 100
   const discount = Math.round(((mrp - product.price) / mrp) * 100)
   const rating = (4.1 + (parseInt(product.id) * 0.13) % 0.8).toFixed(1)
-  const reviews = 847 + parseInt(product.id) * 312
 
   return (
     <Link
@@ -273,7 +273,6 @@ function ProductCard({ product }: { product: Product }) {
           >
             {rating} ★
           </span>
-          <span className="text-[10px] text-[#878787]">({reviews.toLocaleString("en-IN")})</span>
         </div>
 
         {/* Price row */}
@@ -316,7 +315,7 @@ async function CollectionPreview() {
             </h2>
           </div>
           <Link
-            href="/collection"
+            href="/frames"
             className="text-[13px] uppercase tracking-[0.07em] text-[var(--muted)] hover:text-[var(--ink)] transition-colors border-b border-[var(--border)] pb-0.5 self-start md:self-auto"
           >
             View All →
@@ -327,6 +326,101 @@ async function CollectionPreview() {
           {featured.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ─── CUSTOM FRAME CTA ──────────────────────────────────────────── */
+function CustomFrameCTA() {
+  const steps = [
+    { n: "01", title: "Upload Your Photo", desc: "Any memory — a portrait, a travel shot, a cherished moment." },
+    { n: "02", title: "Choose Your Frame", desc: "Pick from our range of premium hardwood frames in multiple sizes." },
+    { n: "03", title: "We Craft & Deliver", desc: "Printed on high-grade paper, hand-framed, and shipped to your door." },
+  ]
+  return (
+    <section className="px-6 md:px-12 py-16 md:py-24" style={{ background: "var(--surface)" }}>
+      <div className="max-w-7xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-12 md:gap-20 items-center">
+          {/* Left: copy */}
+          <div>
+            <p className="label mb-5">Custom Framing</p>
+            <h2
+              style={{ fontFamily: "var(--font-cormorant)" }}
+              className="text-[clamp(32px,4.5vw,58px)] font-light leading-[1.1] tracking-tight text-[var(--ink)] mb-6"
+            >
+              Your story,
+              <br />
+              <em className="italic text-[var(--gold)]">beautifully</em> framed
+            </h2>
+            <p className="text-[16px] text-[var(--muted)] leading-[1.75] mb-10 max-w-[400px]">
+              Upload any photo and we'll frame it in premium hardwood — the perfect gift or the centrepiece your wall has been waiting for.
+            </p>
+            <Link
+              href="/customize"
+              className="inline-flex items-center gap-3 bg-[var(--ink)] text-[var(--bg)] text-[13px] font-medium tracking-[0.04em] uppercase px-8 py-4 rounded-full hover:opacity-70 transition-opacity"
+            >
+              Create Your Frame
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </Link>
+          </div>
+
+          {/* Right: 3 steps */}
+          <div className="flex flex-col gap-6">
+            {steps.map((s) => (
+              <div key={s.n} className="flex gap-5 items-start">
+                <span
+                  style={{ fontFamily: "var(--font-cormorant)", color: "var(--gold)", flexShrink: 0 }}
+                  className="text-[32px] font-light leading-none mt-0.5"
+                >
+                  {s.n}
+                </span>
+                <div>
+                  <p className="text-[15px] font-medium text-[var(--ink)] mb-1">{s.title}</p>
+                  <p className="text-[14px] text-[var(--muted)] leading-[1.6]">{s.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ─── COLLECTION CTA ────────────────────────────────────────────── */
+function CollectionCTA() {
+  return (
+    <section className="px-6 md:px-12 pb-16 md:pb-20" style={{ background: "var(--bg)" }}>
+      <div className="max-w-7xl mx-auto">
+        <div
+          className="rounded-2xl px-8 md:px-16 py-10 md:py-14 flex flex-col md:flex-row items-center justify-between gap-6"
+          style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
+        >
+          <div>
+            <p className="label mb-2">Religious · Room Aesthetics · Luxury · Travel · Quotes</p>
+            <h3
+              style={{ fontFamily: "var(--font-cormorant)" }}
+              className="text-[clamp(22px,3vw,36px)] font-light leading-[1.15] tracking-tight text-[var(--ink)]"
+            >
+              Discover our full{" "}
+              <em className="italic text-[var(--gold)]">collection</em>
+            </h3>
+          </div>
+          <div className="flex gap-3 flex-shrink-0">
+            <Link
+              href="/collection"
+              className="inline-flex items-center gap-2.5 bg-[var(--ink)] text-[var(--bg)] text-[13px] font-medium tracking-[0.05em] uppercase px-7 py-3.5 rounded-full hover:opacity-70 transition-opacity"
+            >
+              Explore Collections
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </Link>
+          </div>
         </div>
       </div>
     </section>
@@ -350,7 +444,7 @@ function StorySection() {
               left: 24, top: 40, zIndex: 2,
             }}
           >
-            <Image src="https://picsum.photos/seed/craft-main/480/600" alt="Handcrafted frame" fill className="object-cover" sizes="240px" />
+            <Image src="https://wyi9exg70taaq7ju.public.blob.vercel-storage.com/products/1796657582786-1_-_Primary.png" alt="Handcrafted frame" fill className="object-cover" sizes="240px" />
           </div>
           {/* Secondary frame */}
           <div
@@ -362,7 +456,7 @@ function StorySection() {
               right: 16, bottom: 24, zIndex: 1,
             }}
           >
-            <Image src="https://picsum.photos/seed/craft-secondary/360/450" alt="Frame detail" fill className="object-cover" sizes="180px" />
+            <Image src="https://wyi9exg70taaq7ju.public.blob.vercel-storage.com/products/1796657596391-1_-_Primary.png" alt="Frame detail" fill className="object-cover" sizes="180px" />
           </div>
           {/* Gold accent line */}
           <div
@@ -436,12 +530,12 @@ function StorySection() {
 
 /* ─── GALLERY ───────────────────────────────────────────────────── */
 const GALLERY_FRAMES = [
-  { w: 220, mw: 148, h: 285, mh: 192, border: "#C9A05A", seed: "gallery-1", mt: 0, mmt: 0 },
-  { w: 185, mw: 124, h: 230, mh: 158, border: "#C4D0BF", seed: "gallery-2", mt: 24, mmt: 16 },
-  { w: 240, mw: 160, h: 310, mh: 210, border: "#D2CADE", seed: "gallery-3", mt: 0, mmt: 0 },
-  { w: 200, mw: 136, h: 255, mh: 172, border: "#C5D5E0", seed: "gallery-4", mt: 32, mmt: 20 },
-  { w: 185, mw: 124, h: 230, mh: 158, border: "#EDD9A3", seed: "gallery-5", mt: 8, mmt: 4 },
-  { w: 215, mw: 144, h: 275, mh: 185, border: "#5C4028", seed: "gallery-6", mt: 0, mmt: 0 },
+  { w: 220, mw: 148, h: 285, mh: 192, border: "#C9A05A", img: "https://wyi9exg70taaq7ju.public.blob.vercel-storage.com/products/1796657605218-1_-_Primary.png", mt: 0, mmt: 0 },
+  { w: 185, mw: 124, h: 230, mh: 158, border: "#C4D0BF", img: "https://wyi9exg70taaq7ju.public.blob.vercel-storage.com/products/1796657613633-1_-_Primary.png", mt: 24, mmt: 16 },
+  { w: 240, mw: 160, h: 310, mh: 210, border: "#D2CADE", img: "https://wyi9exg70taaq7ju.public.blob.vercel-storage.com/products/1796657623350-1_-_Primary.png", mt: 0, mmt: 0 },
+  { w: 200, mw: 136, h: 255, mh: 172, border: "#C5D5E0", img: "https://wyi9exg70taaq7ju.public.blob.vercel-storage.com/products/1796657446679-1_-_Primary.png", mt: 32, mmt: 20 },
+  { w: 185, mw: 124, h: 230, mh: 158, border: "#EDD9A3", img: "https://wyi9exg70taaq7ju.public.blob.vercel-storage.com/products/1796657521358-1_-_Primary.png", mt: 8, mmt: 4 },
+  { w: 215, mw: 144, h: 275, mh: 185, border: "#5C4028", img: "https://wyi9exg70taaq7ju.public.blob.vercel-storage.com/products/1796657588704-1_-_Primary.png", mt: 0, mmt: 0 },
 ]
 
 function GallerySection() {
@@ -468,8 +562,8 @@ function GallerySection() {
 
       {/* Mobile: smaller frames, tighter gap */}
       <div
-        className="gallery-scroll flex gap-3 md:gap-5 px-6 md:px-12 pb-4"
-        style={{ scrollSnapType: "x mandatory" }}
+        className="gallery-scroll flex gap-3 md:gap-5 pl-12 pr-4 md:px-12 pb-4"
+        style={{ scrollSnapType: "x mandatory", scrollPaddingLeft: "3rem" }}
       >
         {GALLERY_FRAMES.map((f, i) => (
           <div
@@ -485,7 +579,7 @@ function GallerySection() {
             }}
           >
             <Image
-              src={`https://picsum.photos/seed/${f.seed}/${f.w * 2}/${f.h * 2}`}
+              src={f.img}
               alt={`Framed story ${i + 1}`}
               fill
               className="object-cover"
@@ -529,7 +623,7 @@ function ProcessSection() {
     {
       num: "03",
       title: "Delivered to your door",
-      desc: "We carefully pack and ship your frame. Arrives within 1–2 days, ready to hang straight from the box.",
+      desc: "We carefully pack and ship your frame. Arrives within 2–3 days, ready to hang straight from the box.",
     },
   ]
 
@@ -582,15 +676,16 @@ function TestimonialSection() {
           style={{ fontFamily: "var(--font-cormorant)" }}
           className="text-[clamp(26px,4vw,46px)] font-light italic leading-[1.3] text-[var(--bg)] mb-10"
         >
-          "The frame arrived and I genuinely cried. It made my grandmother's
-          painting look like it belonged in a gallery."
+          "The Radha Krishna frame looks absolutely stunning on our living room
+          wall — the golden tones are breathtaking in person and it arrived
+          beautifully packed. Worth every rupee."
         </blockquote>
         <div
           className="w-10 h-px mx-auto mb-5"
           style={{ background: "var(--gold)" }}
         />
         <p className="text-[12px] uppercase tracking-[0.12em] text-[rgba(250,249,246,0.45)]">
-          Priya S. — Chennai
+          Meera R. — Coimbatore
         </p>
       </div>
     </section>
@@ -603,12 +698,13 @@ function CTASection() {
     <section className="relative overflow-hidden" style={{ background: "var(--ink)" }}>
       <div className="max-w-7xl mx-auto grid md:grid-cols-2 min-h-[520px]">
         {/* Photo side */}
-        <div className="relative min-h-[320px] md:min-h-0">
+        <div className="relative min-h-[360px] md:min-h-0">
           <Image
-            src="https://picsum.photos/seed/cta-interior/900/700"
-            alt="Framed artwork on wall"
+            src="https://wyi9exg70taaq7ju.public.blob.vercel-storage.com/products/1796634700531-26.webp"
+            alt="Radha Krishna frame on wall"
             fill
             className="object-cover opacity-70"
+            style={{ objectPosition: "65% 30%" }}
             sizes="(max-width: 768px) 100vw, 50vw"
           />
           {/* Soft gradient overlay blending into ink bg */}
@@ -657,7 +753,7 @@ function CTASection() {
 
           {/* Trust badges */}
           <div className="flex flex-wrap gap-6 mt-12">
-            {["Free Shipping", "1–2 Day Delivery", "Handcrafted"].map((badge) => (
+            {["Free Shipping", "2–3 Day Delivery", "Handcrafted"].map((badge) => (
               <div key={badge} className="flex items-center gap-2">
                 <div className="w-1 h-1 rounded-full" style={{ background: "var(--gold)" }} />
                 <span className="text-[11px] uppercase tracking-[0.09em]" style={{ color: "rgba(250,249,246,0.45)" }}>
@@ -679,6 +775,8 @@ export default async function Home() {
       <Hero />
       <MarqueeStrip />
       <CollectionPreview />
+      <CustomFrameCTA />
+      <CollectionCTA />
       <StorySection />
       <GallerySection />
       <ProcessSection />
