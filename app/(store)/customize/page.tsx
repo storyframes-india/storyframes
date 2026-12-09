@@ -84,8 +84,12 @@ export default function CustomizePage() {
   const [imageScale, setImageScale] = useState(1.0)
   const [frameChosen, setFrameChosen] = useState(false)
   const [custName, setCustName] = useState("")
+  const [custEmail, setCustEmail] = useState("")
   const [custPhone, setCustPhone] = useState("")
   const [custAddress, setCustAddress] = useState("")
+  const [custCity, setCustCity] = useState("")
+  const [custState, setCustState] = useState("")
+  const [custPincode, setCustPincode] = useState("")
   const [payError, setPayError] = useState("")
 
   useEffect(() => {
@@ -207,8 +211,8 @@ export default function CustomizePage() {
   }
 
   const handleSubmit = async () => {
-    if (!custName.trim() || !custPhone.trim() || !custAddress.trim()) {
-      setPayError("Please fill in your name, phone, and delivery address.")
+    if (!custName.trim() || !custEmail.trim() || !custPhone.trim() || !custAddress.trim() || !custCity.trim() || !custState.trim() || !custPincode.trim()) {
+      setPayError("Please fill in all required fields.")
       return
     }
     setPayError("")
@@ -231,7 +235,7 @@ export default function CustomizePage() {
         description: `Custom Frame ${selectedSize.label} in`,
         image: "https://www.storyframes.in/icon.png",
         order_id: rzpData.orderId,
-        prefill: { name: custName, contact: custPhone },
+        prefill: { name: custName, email: custEmail, contact: custPhone },
         theme: { color: "#C9A05A" },
         handler: async (response: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string }) => {
           const verifyRes = await fetch("/api/razorpay/verify", {
@@ -241,8 +245,12 @@ export default function CustomizePage() {
               ...response,
               orderData: {
                 name: custName,
+                email: custEmail,
                 phone: custPhone,
                 address: custAddress,
+                city: custCity,
+                state: custState,
+                pincode: custPincode,
                 imageUrl,
                 frameStyle: `${selectedSize.label} inches (${selectedSize.cm})`,
                 frameW: selectedSize.w,
@@ -606,36 +614,75 @@ export default function CustomizePage() {
                 {/* Contact fields */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[11px] uppercase tracking-[0.09em] text-[var(--muted)] font-medium block mb-1.5">Your Name *</label>
+                    <label className="text-[11px] uppercase tracking-[0.09em] text-[var(--muted)] font-medium block mb-1.5">Full Name *</label>
                     <input
                       value={custName}
                       onChange={(e) => setCustName(e.target.value)}
-                      placeholder="Full name"
+                      placeholder="Priya Sharma"
                       className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] text-[14px] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--gold)] transition-colors"
                       autoCapitalize="words"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] uppercase tracking-[0.09em] text-[var(--muted)] font-medium block mb-1.5">Phone / WhatsApp *</label>
+                    <label className="text-[11px] uppercase tracking-[0.09em] text-[var(--muted)] font-medium block mb-1.5">Email *</label>
                     <input
-                      value={custPhone}
-                      onChange={(e) => setCustPhone(e.target.value)}
-                      placeholder="10-digit mobile number"
-                      type="tel"
-                      inputMode="numeric"
+                      value={custEmail}
+                      onChange={(e) => setCustEmail(e.target.value)}
+                      placeholder="priya@example.com"
+                      type="email"
                       className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] text-[14px] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--gold)] transition-colors"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="text-[11px] uppercase tracking-[0.09em] text-[var(--muted)] font-medium block mb-1.5">Delivery Address *</label>
-                  <textarea
+                  <label className="text-[11px] uppercase tracking-[0.09em] text-[var(--muted)] font-medium block mb-1.5">Phone *</label>
+                  <input
+                    value={custPhone}
+                    onChange={(e) => setCustPhone(e.target.value)}
+                    placeholder="+91 98765 43210"
+                    type="tel"
+                    inputMode="numeric"
+                    className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] text-[14px] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--gold)] transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] uppercase tracking-[0.09em] text-[var(--muted)] font-medium block mb-1.5">Street Address *</label>
+                  <input
                     value={custAddress}
                     onChange={(e) => setCustAddress(e.target.value)}
-                    placeholder="House/flat no, street, city, state, pincode"
-                    rows={3}
-                    className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] text-[14px] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--gold)] transition-colors resize-none leading-relaxed"
+                    placeholder="12, MG Road, Apartment 4B"
+                    className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] text-[14px] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--gold)] transition-colors"
                   />
+                </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="text-[11px] uppercase tracking-[0.09em] text-[var(--muted)] font-medium block mb-1.5">City *</label>
+                    <input
+                      value={custCity}
+                      onChange={(e) => setCustCity(e.target.value)}
+                      placeholder="Coimbatore"
+                      className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] text-[14px] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--gold)] transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] uppercase tracking-[0.09em] text-[var(--muted)] font-medium block mb-1.5">State</label>
+                    <input
+                      value={custState}
+                      onChange={(e) => setCustState(e.target.value)}
+                      placeholder="Tamil Nadu"
+                      className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] text-[14px] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--gold)] transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] uppercase tracking-[0.09em] text-[var(--muted)] font-medium block mb-1.5">Pincode *</label>
+                    <input
+                      value={custPincode}
+                      onChange={(e) => setCustPincode(e.target.value)}
+                      placeholder="641001"
+                      inputMode="numeric"
+                      className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] text-[14px] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--gold)] transition-colors"
+                    />
+                  </div>
                 </div>
                 <div>
                   <label className="text-[11px] uppercase tracking-[0.09em] text-[var(--muted)] font-medium block mb-1.5">

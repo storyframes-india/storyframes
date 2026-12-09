@@ -16,7 +16,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid payment signature" }, { status: 400 })
     }
 
-    const orders = (await redis.get<object[]>(KEYS.orders)) ?? []
     const order = {
       id: `ORD-${Date.now()}`,
       ...orderData,
@@ -25,8 +24,16 @@ export async function POST(req: NextRequest) {
       status: "confirmed",
       createdAt: new Date().toISOString(),
     }
-    orders.push(order)
-    await redis.set(KEYS.orders, orders)
+
+    if (orderData?.type === "custom") {
+      const customOrders = (await redis.get<object[]>("sf:custom_orders")) ?? []
+      customOrders.push(order)
+      await redis.set("sf:custom_orders", customOrders)
+    } else {
+      const orders = (await redis.get<object[]>(KEYS.orders)) ?? []
+      orders.push(order)
+      await redis.set(KEYS.orders, orders)
+    }
 
     await sendOrderConfirmation(order).catch(() => {})
 
