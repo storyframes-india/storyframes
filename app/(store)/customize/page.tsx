@@ -4,6 +4,13 @@ import { useState, useRef, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
 
+declare global {
+  interface Window {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    Razorpay: new (options: Record<string, any>) => { open(): void }
+  }
+}
+
 // Sizes from actual product chart (w × h in inches)
 const SIZES = [
   { id: "12x18", w: 12, h: 18, label: "12×18", cm: "30×45 cm",  tag: "Popular", price: 1599 },
@@ -76,6 +83,18 @@ export default function CustomizePage() {
   const [showDragHint, setShowDragHint] = useState(true)
   const [imageScale, setImageScale] = useState(1.0)
   const [frameChosen, setFrameChosen] = useState(false)
+  const [custName, setCustName] = useState("")
+  const [custPhone, setCustPhone] = useState("")
+  const [custAddress, setCustAddress] = useState("")
+  const [payError, setPayError] = useState("")
+
+  useEffect(() => {
+    const script = document.createElement("script")
+    script.src = "https://checkout.razorpay.com/v1/checkout.js"
+    script.async = true
+    document.body.appendChild(script)
+    return () => { document.body.removeChild(script) }
+  }, [])
   const [imgNatural, setImgNatural] = useState<{ w: number; h: number } | null>(null)
 
   useEffect(() => {
@@ -188,31 +207,68 @@ export default function CustomizePage() {
   }
 
   const handleSubmit = async () => {
+    if (!custName.trim() || !custPhone.trim() || !custAddress.trim()) {
+      setPayError("Please fill in your name, phone, and delivery address.")
+      return
+    }
+    setPayError("")
     setSubmitting(true)
     try {
-      const res = await fetch("/api/custom-orders", {
+      const amount = getPrice(selectedSize.id, selectedSize.price)
+      const rzpRes = await fetch("/api/razorpay/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: "Custom Order",
-          phone: "-",
-          address: "-",
-          imageUrl,
-          frameStyle: `${selectedSize.label} inches (${selectedSize.cm})`,
-          frameW: selectedSize.w,
-          frameH: selectedSize.h,
-          imagePosition,
-          quote: message,
-        }),
+        body: JSON.stringify({ amount }),
       })
-      const data = await res.json()
-      if (data.success) {
-        setOrderId(data.orderId)
-        setStep("done")
+      const rzpData = await rzpRes.json()
+      if (!rzpRes.ok) { setPayError(rzpData.error || "Payment initialisation failed."); setSubmitting(false); return }
+
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: rzpData.amount,
+        currency: "INR",
+        name: "StoryFrames",
+        description: `Custom Frame ${selectedSize.label} in`,
+        image: "https://www.storyframes.in/icon.png",
+        order_id: rzpData.orderId,
+        prefill: { name: custName, contact: custPhone },
+        theme: { color: "#C9A05A" },
+        handler: async (response: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string }) => {
+          const verifyRes = await fetch("/api/razorpay/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ...response,
+              orderData: {
+                name: custName,
+                phone: custPhone,
+                address: custAddress,
+                imageUrl,
+                frameStyle: `${selectedSize.label} inches (${selectedSize.cm})`,
+                frameW: selectedSize.w,
+                frameH: selectedSize.h,
+                imagePosition,
+                imageScale,
+                quote: message,
+                amount,
+                paymentMethod: "online",
+                type: "custom",
+              },
+            }),
+          })
+          const verifyData = await verifyRes.json()
+          if (!verifyRes.ok) { setPayError(verifyData.error || "Payment verification failed."); setSubmitting(false); return }
+          setOrderId(verifyData.orderId)
+          setStep("done")
+          setSubmitting(false)
+        },
+        modal: { ondismiss: () => setSubmitting(false) },
       }
+
+      const rzp = new window.Razorpay(options)
+      rzp.open()
     } catch {
-      // silent
-    } finally {
+      setPayError("Something went wrong. Please try again.")
       setSubmitting(false)
     }
   }
@@ -237,11 +293,11 @@ export default function CustomizePage() {
         </div>
         <div>
           <h2 style={{ fontFamily: "var(--font-cormorant)" }} className="text-[32px] font-light text-[var(--ink)] mb-2">
-            Request Received!
+            Order Confirmed!
           </h2>
           <p className="text-[14px] text-[var(--muted)] max-w-sm leading-relaxed">
-            We&apos;ll handcraft your custom frame and reach out to confirm delivery.
-            <br />Order ID: <span className="text-[var(--ink)] font-medium">#{orderId}</span>
+            We&apos;ll handcraft your custom frame and it will reach your home within 2–3 days.
+            <br /><br />Order ID: <span className="text-[var(--ink)] font-medium">#{orderId}</span>
           </p>
         </div>
         <Link href="/" className="bg-[var(--ink)] text-[var(--bg)] text-[13px] font-medium tracking-[0.04em] uppercase px-7 py-3.5 rounded-full hover:opacity-70 transition-opacity">
@@ -543,36 +599,70 @@ export default function CustomizePage() {
             )}
           </StepCard>
 
-          {/* ── Step 3: Message ── */}
-          <StepCard number={3} title="Your Message" done={false} active={step === 3} locked={step < 3}>
+          {/* ── Step 3: Details & Payment ── */}
+          <StepCard number={3} title="Your Details & Payment" done={false} active={step === 3} locked={step < 3}>
             {step === 3 && (
-              <div className="flex flex-col gap-5">
+              <div className="flex flex-col gap-4">
+                {/* Contact fields */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-[11px] uppercase tracking-[0.09em] text-[var(--muted)] font-medium block mb-1.5">Your Name *</label>
+                    <input
+                      value={custName}
+                      onChange={(e) => setCustName(e.target.value)}
+                      placeholder="Full name"
+                      className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] text-[14px] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--gold)] transition-colors"
+                      autoCapitalize="words"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] uppercase tracking-[0.09em] text-[var(--muted)] font-medium block mb-1.5">Phone / WhatsApp *</label>
+                    <input
+                      value={custPhone}
+                      onChange={(e) => setCustPhone(e.target.value)}
+                      placeholder="10-digit mobile number"
+                      type="tel"
+                      inputMode="numeric"
+                      className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] text-[14px] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--gold)] transition-colors"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-[11px] uppercase tracking-[0.09em] text-[var(--muted)] font-medium block mb-1.5">Delivery Address *</label>
+                  <textarea
+                    value={custAddress}
+                    onChange={(e) => setCustAddress(e.target.value)}
+                    placeholder="House/flat no, street, city, state, pincode"
+                    rows={3}
+                    className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] text-[14px] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--gold)] transition-colors resize-none leading-relaxed"
+                  />
+                </div>
                 <div>
                   <label className="text-[11px] uppercase tracking-[0.09em] text-[var(--muted)] font-medium block mb-1.5">
                     Message{" "}
-                    <span className="normal-case tracking-normal text-[var(--muted)]/60">
-                      (quote to print, special instructions, your WhatsApp number — anything)
-                    </span>
+                    <span className="normal-case tracking-normal text-[var(--muted)]/60">(quote to print, special instructions — optional)</span>
                   </label>
                   <textarea
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder={'e.g. "Print \'Our Family\' at the bottom. WhatsApp me at 98765 43210 to confirm delivery."'}
-                    rows={4}
+                    placeholder='e.g. "Print Our Family at the bottom"'
+                    rows={3}
                     className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] text-[14px] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--gold)] transition-colors resize-none leading-relaxed"
                   />
                 </div>
+
+                {payError && <p className="text-red-500 text-[13px]">{payError}</p>}
 
                 <button
                   onClick={handleSubmit}
                   disabled={submitting}
                   className="w-full bg-[var(--ink)] text-[var(--bg)] text-[13px] font-medium tracking-[0.04em] uppercase py-4 rounded-full hover:opacity-70 transition-opacity disabled:opacity-40"
                 >
-                  {submitting ? "Placing Order…" : `Submit Custom Order — ₹${getPrice(selectedSize.id, selectedSize.price).toLocaleString("en-IN")}`}
+                  {submitting ? "Opening Payment…" : `Pay ₹${getPrice(selectedSize.id, selectedSize.price).toLocaleString("en-IN")} & Place Order`}
                 </button>
                 <DesignQueryContact />
                 <p className="text-[11px] text-[var(--muted)] text-center">
-                  We&apos;ll contact you to confirm payment and delivery.
+                  Secure payment via Razorpay · UPI, cards, net banking accepted
                 </p>
               </div>
             )}
