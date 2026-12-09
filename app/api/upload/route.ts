@@ -15,11 +15,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Only JPG, PNG, WebP and AVIF images are allowed" }, { status: 400 })
     }
 
-    const maxSize = 30 * 1024 * 1024 // 30 MB
-    if (file.size > maxSize) {
-      return NextResponse.json({ error: "File size must be under 30 MB" }, { status: 400 })
-    }
-
     const filename = `products/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`
     const blob = await put(filename, file, {
       access: "public",

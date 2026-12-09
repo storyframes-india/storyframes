@@ -170,10 +170,6 @@ export default function CustomizePage() {
       setUploadError("Please upload an image (JPG, PNG, etc.)")
       return
     }
-    if (file.size > 30 * 1024 * 1024) {
-      setUploadError("Image must be under 30 MB")
-      return
-    }
     setUploadError("")
     setUploading(true)
     setImagePreview(URL.createObjectURL(file))
@@ -363,7 +359,7 @@ export default function CustomizePage() {
                     </div>
                     <div className="text-center">
                       <p className="text-[15px] font-medium text-[var(--ink)]">Tap to upload your photo</p>
-                      <p className="text-[12px] text-[var(--muted)] mt-1">or drag and drop · JPG, PNG · Max 30 MB</p>
+                      <p className="text-[12px] text-[var(--muted)] mt-1">or drag and drop · JPG, PNG, WebP</p>
                     </div>
                   </>
                 )}

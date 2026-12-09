@@ -88,16 +88,16 @@ function Hero() {
             hardwood, high-grade print, delivered to your door. Your memory,
             beautifully framed.
           </p>
-          <div className="flex gap-4 flex-wrap">
+          <div className="flex gap-3 flex-nowrap">
             <Link
               href="/customize"
-              className="bg-[var(--ink)] text-[var(--bg)] text-[13px] font-medium tracking-[0.04em] uppercase px-7 py-4 rounded-full hover:opacity-70 transition-opacity"
+              className="bg-[var(--ink)] text-[var(--bg)] text-[12px] font-medium tracking-[0.04em] uppercase px-5 py-3.5 rounded-full hover:opacity-70 transition-opacity whitespace-nowrap"
             >
               Create Your Frame
             </Link>
             <Link
               href="/frames"
-              className="border border-[var(--border)] text-[var(--ink)] text-[13px] tracking-[0.04em] uppercase px-7 py-4 rounded-full hover:border-[var(--ink)] transition-colors"
+              className="border border-[var(--border)] text-[var(--ink)] text-[12px] tracking-[0.04em] uppercase px-5 py-3.5 rounded-full hover:border-[var(--ink)] transition-colors whitespace-nowrap"
             >
               Explore Collection
             </Link>
