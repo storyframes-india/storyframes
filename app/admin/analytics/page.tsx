@@ -1,17 +1,16 @@
-import { promises as fs } from "fs"
-import path from "path"
 import { getProducts } from "@/lib/products"
+import { redis, KEYS } from "@/lib/redis"
 import AnalyticsClient from "./AnalyticsClient"
 
-async function readOrders() {
-  try { return JSON.parse(await fs.readFile(path.join(process.cwd(), "data", "orders.json"), "utf8")) } catch { return [] }
-}
-async function readEvents() {
-  try { return JSON.parse(await fs.readFile(path.join(process.cwd(), "data", "analytics.json"), "utf8")) } catch { return [] }
-}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyArr = any[]
 
 export default async function AnalyticsPage() {
-  const [products, orders, events] = await Promise.all([getProducts(), readOrders(), readEvents()])
+  const [products, orders, events] = await Promise.all([
+    getProducts(),
+    redis.get<AnyArr>(KEYS.orders).then((d) => d ?? []),
+    redis.get<AnyArr>(KEYS.analytics).then((d) => d ?? []),
+  ])
 
   return (
     <main className="max-w-6xl mx-auto px-6 py-10">

@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react"
 import type { Product } from "@/types"
 
-type Event = { eventType: "click" | "add_to_cart"; productId: string; timestamp: string }
+type Event = { eventType: "view" | "click" | "add_to_cart" | "visitor" | "checkout"; productId: string; timestamp: string }
 type Order = { id: string; items: { id: string; name: string; price: number; quantity: number }[]; subtotal: number; status: string; createdAt: string }
 
 const RANGES = [
@@ -53,9 +53,13 @@ export default function AnalyticsClient({
   // KPIs
   const totalOrders = filteredOrders.length
   const totalRevenue = filteredOrders.reduce((s, o) => s + (o.subtotal || 0), 0)
-  const totalClicks = filteredEvents.filter((e) => e.eventType === "click").length
+  const totalViews = filteredEvents.filter((e) => e.eventType === "view" || e.eventType === "click").length
   const totalCartAdds = filteredEvents.filter((e) => e.eventType === "add_to_cart").length
+  const totalCheckouts = filteredEvents.filter((e) => e.eventType === "checkout").length
   const avgOrderValue = totalOrders ? Math.round(totalRevenue / totalOrders) : 0
+  const uniqueVisitors = new Set(
+    filteredEvents.filter((e) => e.eventType === "visitor").map((e) => e.productId)
+  ).size
 
   // Per-product stats
   const productStats = useMemo(() => {
@@ -64,7 +68,7 @@ export default function AnalyticsClient({
 
     filteredEvents.forEach((e) => {
       if (!map[e.productId]) map[e.productId] = { clicks: 0, cartAdds: 0, orders: 0, revenue: 0 }
-      if (e.eventType === "click") map[e.productId].clicks++
+      if (e.eventType === "view" || e.eventType === "click") map[e.productId].clicks++
       if (e.eventType === "add_to_cart") map[e.productId].cartAdds++
     })
 
@@ -144,13 +148,15 @@ export default function AnalyticsClient({
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
         {[
+          { label: "Unique Visitors", value: uniqueVisitors },
+          { label: "Product Views", value: totalViews },
+          { label: "Cart Adds", value: totalCartAdds },
+          { label: "Reached Checkout", value: totalCheckouts },
           { label: "Total Orders", value: totalOrders },
           { label: "Revenue", value: `₹${totalRevenue.toLocaleString("en-IN")}` },
           { label: "Avg Order", value: `₹${avgOrderValue.toLocaleString("en-IN")}` },
-          { label: "Product Clicks", value: totalClicks },
-          { label: "Cart Adds", value: totalCartAdds },
         ].map(({ label, value }) => (
           <div key={label} className="p-5 rounded-xl border border-[var(--border)]" style={{ background: "var(--bg)" }}>
             <p className="text-[11px] uppercase tracking-[0.1em] text-[var(--muted)] mb-2">{label}</p>
@@ -299,7 +305,7 @@ export default function AnalyticsClient({
         <div className="p-6 rounded-xl border border-[var(--border)]" style={{ background: "var(--bg)" }}>
           <h2 style={{ fontFamily: "var(--font-cormorant)" }} className="text-[20px] font-light text-[var(--ink)] mb-5">Conversion Funnel</h2>
           {[
-            { label: "Product Views", value: totalClicks, color: "#2C2825" },
+            { label: "Product Views", value: totalViews, color: "#2C2825" },
             { label: "Add to Cart", value: totalCartAdds, color: "#C9A05A" },
             { label: "Orders Placed", value: totalOrders, color: "#388e3c" },
           ].map(({ label, value, color }, i, arr) => {

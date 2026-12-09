@@ -80,15 +80,15 @@ export default function ContactPage() {
               {[
                 {
                   heading: "Studio Address",
-                  lines: ["12, Craft Lane, Peelamedu", "Coimbatore, Tamil Nadu 641004"],
+                  lines: ["No. 12, Annai Indhara Nagar, Ondipudur", "Coimbatore, Tamil Nadu 641016"],
                 },
                 {
                   heading: "Email Us",
-                  lines: ["hello@storyframes.in", "orders@storyframes.in"],
+                  lines: ["storyframes.india@gmail.com"],
                 },
                 {
                   heading: "Call Us",
-                  lines: ["+91 98765 43210", "Mon – Sat, 9 am – 6 pm"],
+                  lines: ["+91 93610 45774", "Mon – Sat, 9 am – 6 pm"],
                 },
               ].map(({ heading, lines }) => (
                 <div key={heading}>

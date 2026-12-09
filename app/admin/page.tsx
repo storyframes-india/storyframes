@@ -1,23 +1,22 @@
 import Link from "next/link"
-import { promises as fs } from "fs"
-import path from "path"
 import { getProducts } from "@/lib/products"
+import { redis, KEYS } from "@/lib/redis"
 import { DeleteButton } from "./DeleteButton"
 import { FeaturedToggle } from "./FeaturedToggle"
 
-async function readOrders() {
-  try { return JSON.parse(await fs.readFile(path.join(process.cwd(), "data", "orders.json"), "utf8")) } catch { return [] }
-}
+type Order = { subtotal: number; createdAt: string; status: string }
 
 export default async function AdminDashboard() {
-  const [products, orders] = await Promise.all([getProducts(), readOrders()])
-  const inStock = products.filter((p) => p.inStock).length
-  const featured = products.filter((p) => p.featured).length
+  const [products, orders] = await Promise.all([
+    getProducts(),
+    redis.get<Order[]>(KEYS.orders).then((d) => d ?? []),
+  ])
 
+  const inStock = products.filter((p) => p.inStock).length
   const todayStr = new Date().toISOString().slice(0, 10)
-  const todayOrders = orders.filter((o: { createdAt: string }) => o.createdAt?.slice(0, 10) === todayStr)
-  const totalRevenue = orders.reduce((s: number, o: { subtotal: number }) => s + (o.subtotal || 0), 0)
-  const pendingOrders = orders.filter((o: { status: string }) => ["confirmed", "processing"].includes(o.status || "confirmed"))
+  const todayOrders = orders.filter((o) => o.createdAt?.slice(0, 10) === todayStr)
+  const totalRevenue = orders.reduce((s, o) => s + (o.subtotal || 0), 0)
+  const pendingOrders = orders.filter((o) => ["confirmed", "processing"].includes(o.status || "confirmed"))
 
   return (
     <main className="max-w-6xl mx-auto px-6 py-10">
@@ -77,7 +76,42 @@ export default async function AdminDashboard() {
         </Link>
       </div>
 
-      <div className="rounded-xl border border-[var(--border)] overflow-hidden" style={{ background: "var(--bg)" }}>
+      {/* Mobile: card list */}
+      <div className="md:hidden flex flex-col gap-3">
+        {products.length === 0 && (
+          <div className="text-center py-10 text-[var(--muted)] text-[13px]">
+            No products yet. <Link href="/admin/products/new" className="text-[var(--gold)]">Add your first.</Link>
+          </div>
+        )}
+        {products.map((p) => (
+          <div key={p.id} className="rounded-xl border border-[var(--border)] p-4" style={{ background: "var(--bg)" }}>
+            <div className="flex items-start justify-between gap-2 mb-2">
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-[var(--ink)] text-[14px] leading-tight">{p.name}</p>
+                <p className="text-[11px] text-[var(--muted)] mt-0.5">{p.category} · ₹{p.price.toLocaleString("en-IN")}</p>
+              </div>
+              <span className={`flex-shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${p.inStock ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>
+                {p.inStock ? "In Stock" : "Out"}
+              </span>
+            </div>
+            <div className="flex items-center justify-between mt-3 pt-3 border-t border-[var(--border)]">
+              <FeaturedToggle id={p.id} featured={p.featured} />
+              <div className="flex items-center gap-4">
+                <Link
+                  href={`/admin/products/${p.id}/edit`}
+                  className="text-[13px] font-semibold px-4 py-1.5 rounded-full border border-[var(--gold)] text-[var(--gold)] hover:bg-[var(--gold)] hover:text-white transition-colors"
+                >
+                  Edit
+                </Link>
+                <DeleteButton id={p.id} name={p.name} />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop: table */}
+      <div className="hidden md:block rounded-xl border border-[var(--border)] overflow-hidden" style={{ background: "var(--bg)" }}>
         <table className="w-full text-[13px]">
           <thead>
             <tr className="border-b border-[var(--border)]">

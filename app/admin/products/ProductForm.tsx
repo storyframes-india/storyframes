@@ -43,23 +43,31 @@ const CATEGORIES: { id: Category; label: string; subtitle: string; icon: React.R
     ),
   },
   {
-    id: "Gifting",
-    label: "Gifting",
-    subtitle: "Special occasions & gifts",
+    id: "Luxury",
+    label: "Luxury",
+    subtitle: "Premium frames for elevated spaces",
     icon: (
       <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
-        <rect x="5" y="13" width="22" height="15" rx="2" stroke="currentColor" strokeWidth="1.5"/>
-        <path d="M5 17H27" stroke="currentColor" strokeWidth="1.5"/>
-        <path d="M16 13L16 28" stroke="currentColor" strokeWidth="1.5"/>
-        <path d="M12 13C12 13 11 8 16 8C21 8 20 13 20 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-        <path d="M16 8C16 8 14 4 11 5C8 6 9 9 11 10C13 11 16 8 16 8Z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-        <path d="M16 8C16 8 18 4 21 5C24 6 23 9 21 10C19 11 16 8 16 8Z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
+        <path d="M16 4L18.5 10H26L20 14.5L22.5 21L16 16.5L9.5 21L12 14.5L6 10H13.5L16 4Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/>
       </svg>
     ),
   },
   {
-    id: "Motivation Quotes",
-    label: "Motivation Quotes",
+    id: "Travel",
+    label: "Travel",
+    subtitle: "Wanderlust art for adventurers",
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="11" stroke="currentColor" strokeWidth="1.5"/>
+        <path d="M5 16H27" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+        <path d="M16 5C16 5 20 10 20 16C20 22 16 27 16 27" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+        <path d="M16 5C16 5 12 10 12 16C12 22 16 27 16 27" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+      </svg>
+    ),
+  },
+  {
+    id: "Quotes",
+    label: "Quotes",
     subtitle: "Words that inspire every day",
     icon: (
       <svg width="22" height="22" viewBox="0 0 32 32" fill="none">

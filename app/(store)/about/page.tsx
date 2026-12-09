@@ -1,11 +1,12 @@
 import Link from "next/link"
+import Image from "next/image"
 
 function FrameArt({
   width, height, borderColor = "#C9A05A", artGradient,
-  className = "", style = {},
+  className = "", style = {}, children,
 }: {
   width: number; height: number; borderColor?: string; artGradient: string;
-  className?: string; style?: React.CSSProperties;
+  className?: string; style?: React.CSSProperties; children?: React.ReactNode;
 }) {
   return (
     <div
@@ -14,6 +15,7 @@ function FrameArt({
     >
       <div className="absolute inset-0" style={{ background: artGradient }} />
       <div className="absolute" style={{ top: "12%", left: "15%", width: "70%", height: "55%", background: "radial-gradient(ellipse, rgba(255,255,255,0.28) 0%, transparent 70%)" }} />
+      {children}
     </div>
   )
 }
@@ -44,9 +46,13 @@ export default function AboutPage() {
               StoryFrames was born from a belief that great art — and every memory that feels like art — deserves a home worthy of it.
             </p>
           </div>
-          <div className="relative h-[380px] flex items-center justify-center">
-            <FrameArt width={240} height={300} borderColor="#C9A05A" artGradient="linear-gradient(155deg,#EED0A8,#D4A878 30%,#B8C0A0 60%,#D2CADE)" className="absolute" style={{ left: 20, top: 30, zIndex: 2 }} />
-            <FrameArt width={160} height={200} borderColor="#D2CADE" artGradient="linear-gradient(135deg,#D2CADE,#C0B0D0 50%,#B8A8C4)" className="float-b absolute" style={{ right: 10, bottom: 20, zIndex: 1 }} />
+          <div className="relative h-[380px] flex items-center justify-center overflow-hidden">
+            <FrameArt width={240} height={300} borderColor="#C9A05A" artGradient="linear-gradient(155deg,#EED0A8,#D4A878 30%,#B8C0A0 60%,#D2CADE)" className="absolute" style={{ left: 20, top: 30, zIndex: 2 }}>
+              <Image src="https://picsum.photos/seed/about-story1/480/600" alt="Handcrafted frame studio" fill className="object-cover" sizes="240px" />
+            </FrameArt>
+            <FrameArt width={160} height={200} borderColor="#D2CADE" artGradient="linear-gradient(135deg,#D2CADE,#C0B0D0 50%,#B8A8C4)" className="float-b absolute" style={{ right: 10, bottom: 20, zIndex: 1 }}>
+              <Image src="https://picsum.photos/seed/about-story2/320/400" alt="Frame craft detail" fill className="object-cover" sizes="160px" />
+            </FrameArt>
           </div>
         </div>
       </section>
@@ -154,9 +160,13 @@ export default function AboutPage() {
               ))}
             </ol>
           </div>
-          <div className="relative h-[520px] flex items-center justify-center">
-            <FrameArt width={260} height={340} borderColor="#C9A05A" artGradient="linear-gradient(145deg,#C4D0BF,#A8BCAC 40%,#9BAAA4)" className="absolute" style={{ zIndex: 2 }} />
-            <FrameArt width={180} height={230} borderColor="#EDD9A3" artGradient="linear-gradient(135deg,#EDD9A3,#C8A860 50%,#D0B870)" className="float-a absolute" style={{ right: 0, top: 20, zIndex: 1 }} />
+          <div className="relative h-[520px] flex items-center justify-center overflow-hidden">
+            <FrameArt width={260} height={340} borderColor="#C9A05A" artGradient="linear-gradient(145deg,#C4D0BF,#A8BCAC 40%,#9BAAA4)" className="absolute" style={{ zIndex: 2 }}>
+              <Image src="https://picsum.photos/seed/about-craft1/520/680" alt="Craftsman at work" fill className="object-cover" sizes="260px" />
+            </FrameArt>
+            <FrameArt width={180} height={230} borderColor="#EDD9A3" artGradient="linear-gradient(135deg,#EDD9A3,#C8A860 50%,#D0B870)" className="float-a absolute" style={{ right: 0, top: 20, zIndex: 1 }}>
+              <Image src="https://picsum.photos/seed/about-craft2/360/460" alt="Frame wood detail" fill className="object-cover" sizes="180px" />
+            </FrameArt>
           </div>
         </div>
       </section>

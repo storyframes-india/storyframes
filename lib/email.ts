@@ -88,7 +88,7 @@ export async function sendOrderConfirmation(order: {
     <!-- Footer -->
     <div style="background:#faf9f6;border-top:1px solid #ede9e0;padding:20px 32px;text-align:center;">
       <p style="margin:0;font-size:12px;color:#aaa;">Questions? Email us at <a href="mailto:hello@storyframes.in" style="color:#C9A05A;">hello@storyframes.in</a></p>
-      <p style="margin:6px 0 0;font-size:11px;color:#ccc;">StoryFrames · 12 Craft Lane, Coimbatore, TN 641004</p>
+      <p style="margin:6px 0 0;font-size:11px;color:#ccc;">StoryFrames · No. 12, Annai Indhara Nagar, Ondipudur, Coimbatore, TN 641016</p>
     </div>
   </div>
 </body>

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import Image from "next/image"
 
 export default function Footer() {
   const cols = [
@@ -38,15 +39,14 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row justify-between gap-12 mb-12">
           {/* Brand */}
           <div className="flex-shrink-0">
-            <div className="flex items-center gap-2.5 mb-4">
-              <svg width="40" height="32" viewBox="0 0 48 40" fill="none" aria-hidden="true">
-                <path d="M21 4 L8 4 Q4 4 4 8 L4 21" stroke="#2C2825" strokeWidth="2.5" strokeLinecap="round"/>
-                <path d="M27 36 L40 36 Q44 36 44 32 L44 19" stroke="#2C2825" strokeWidth="2.5" strokeLinecap="round"/>
-                <circle cx="27" cy="4" r="3.8" fill="#C9933A"/>
-              </svg>
-              <span style={{ fontFamily: "var(--font-dm-sans)" }} className="text-[16px] font-light tracking-wide text-[var(--ink)]">
-                Story<strong className="font-bold">Frames</strong>
-              </span>
+            <div className="mb-4">
+              <Image
+                src="/logo.png"
+                alt="StoryFrames"
+                width={1087}
+                height={176}
+                className="h-10 w-auto"
+              />
             </div>
             <p
               style={{ fontFamily: "var(--font-cormorant)" }}

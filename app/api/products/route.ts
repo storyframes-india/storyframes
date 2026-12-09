@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Please upload 2–5 product photos." }, { status: 400 })
     }
 
-    const validCategories: Category[] = ["Religious", "Room Aesthetics", "Gifting", "Motivation Quotes"]
+    const validCategories: Category[] = ["Religious", "Room Aesthetics", "Luxury", "Travel", "Quotes"]
     if (!validCategories.includes(category)) {
       return NextResponse.json({ error: "Invalid category." }, { status: 400 })
     }

@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
     if (!eventType || !productId) {
       return NextResponse.json({ error: "Missing eventType or productId" }, { status: 400 })
     }
-    const valid = ["click", "add_to_cart"]
+    const valid = ["click", "add_to_cart", "view", "visitor", "checkout"]
     if (!valid.includes(eventType)) {
       return NextResponse.json({ error: "Invalid eventType" }, { status: 400 })
     }

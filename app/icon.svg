@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Dark background -->
+  <rect width="512" height="512" rx="80" fill="#1C1C1E"/>
+  <!-- Top-left bracket -->
+  <path d="M100 170 L100 110 Q100 95 115 95 L290 95" stroke="white" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Bottom-right bracket -->
+  <path d="M412 342 L412 402 Q412 417 397 417 L222 417" stroke="white" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Gold dot -->
+  <circle cx="370" cy="95" r="38" fill="#C9A05A"/>
+</svg>

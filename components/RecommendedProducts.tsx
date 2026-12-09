@@ -87,8 +87,8 @@ export default function RecommendedProducts({ recommended, currentProductId }: P
                   sizes="(max-width: 768px) 50vw, 25vw"
                 />
 
-                {/* Reason badge — top-left */}
-                <div className="absolute top-2 left-2">
+                {/* Badges — top-left stacked vertically to avoid overlap */}
+                <div className="absolute top-2 left-2 flex flex-col gap-1">
                   <span
                     className="text-[9px] uppercase tracking-[0.09em] font-medium px-2 py-1 rounded-full"
                     style={{
@@ -99,12 +99,8 @@ export default function RecommendedProducts({ recommended, currentProductId }: P
                   >
                     {reason}
                   </span>
-                </div>
-
-                {/* Category badge — top-right */}
-                <div className="absolute top-2 right-2">
                   <span
-                    className="text-[9px] uppercase tracking-[0.09em] font-medium px-2 py-1 rounded-full"
+                    className="text-[9px] uppercase tracking-[0.09em] font-medium px-2 py-1 rounded-full self-start"
                     style={{
                       background: "rgba(250,249,246,0.88)",
                       color: "var(--ink)",

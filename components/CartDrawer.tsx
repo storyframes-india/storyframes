@@ -148,9 +148,13 @@ export default function CartDrawer() {
               <span>Calculated at checkout</span>
             </div>
 
-            <button className="w-full bg-[var(--ink)] text-[var(--bg)] text-[13px] font-medium tracking-[0.04em] uppercase py-4 rounded-full hover:opacity-70 transition-opacity">
+            <Link
+              href="/checkout"
+              onClick={closeCart}
+              className="w-full bg-[var(--ink)] text-[var(--bg)] text-[13px] font-medium tracking-[0.04em] uppercase py-4 rounded-full hover:opacity-70 transition-opacity text-center block"
+            >
               Proceed to Checkout
-            </button>
+            </Link>
             <button
               onClick={clearCart}
               className="w-full text-[11px] uppercase tracking-[0.07em] text-[var(--muted)] hover:text-[var(--ink)] transition-colors py-1"

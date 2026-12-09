@@ -12,12 +12,11 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   const { id } = await params
   try {
     const body = await req.json()
-    const updated = await updateProduct(id, {
-      ...body,
-      price: body.price !== undefined ? Number(body.price) : undefined,
-      inStock: body.inStock !== undefined ? Boolean(body.inStock) : undefined,
-      featured: body.featured !== undefined ? Boolean(body.featured) : undefined,
-    })
+    const data: Record<string, unknown> = { ...body }
+    if (body.price !== undefined) data.price = Number(body.price)
+    if (body.inStock !== undefined) data.inStock = Boolean(body.inStock)
+    if (body.featured !== undefined) data.featured = Boolean(body.featured)
+    const updated = await updateProduct(id, data)
     if (!updated) return NextResponse.json({ error: "Not found." }, { status: 404 })
     return NextResponse.json(updated)
   } catch {

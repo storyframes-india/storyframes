@@ -5,6 +5,12 @@ import { useRouter } from "next/navigation"
 import { useCart } from "@/context/CartContext"
 import type { Product } from "@/types"
 
+declare global {
+  interface Window {
+    fbq?: (...args: unknown[]) => void
+  }
+}
+
 export default function AddToCartButton({ product }: { product: Product }) {
   const { addItem } = useCart()
   const router = useRouter()
@@ -31,6 +37,15 @@ export default function AddToCartButton({ product }: { product: Product }) {
   const handleAdd = () => {
     addItem(cartPayload)
     trackCartEvent()
+    if (window.fbq) {
+      window.fbq("track", "AddToCart", {
+        content_ids: [product.id],
+        content_type: "product",
+        content_name: product.name,
+        value: product.price,
+        currency: "INR",
+      })
+    }
     setAdded(true)
     setTimeout(() => setAdded(false), 1500)
   }
@@ -38,6 +53,15 @@ export default function AddToCartButton({ product }: { product: Product }) {
   const handleBuyNow = () => {
     addItem(cartPayload, false)
     trackCartEvent()
+    if (window.fbq) {
+      window.fbq("track", "AddToCart", {
+        content_ids: [product.id],
+        content_type: "product",
+        content_name: product.name,
+        value: product.price,
+        currency: "INR",
+      })
+    }
     router.push("/checkout")
   }
 
@@ -53,17 +77,17 @@ export default function AddToCartButton({ product }: { product: Product }) {
   }
 
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-row gap-3">
       <button
         onClick={handleBuyNow}
-        className="text-[13px] font-medium tracking-[0.04em] uppercase px-8 py-4 rounded-full transition-all"
+        className="text-[13px] font-medium tracking-[0.04em] uppercase px-6 py-3.5 rounded-full transition-all whitespace-nowrap"
         style={{ background: "var(--ink)", color: "var(--bg)" }}
       >
         Buy Now
       </button>
       <button
         onClick={handleAdd}
-        className="text-[13px] font-medium tracking-[0.04em] uppercase px-8 py-4 rounded-full border transition-all"
+        className="text-[13px] font-medium tracking-[0.04em] uppercase px-6 py-3.5 rounded-full border transition-all whitespace-nowrap"
         style={{
           borderColor: added ? "var(--gold)" : "var(--ink)",
           color: added ? "var(--gold)" : "var(--ink)",

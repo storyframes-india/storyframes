@@ -10,6 +10,7 @@ declare global {
   interface Window {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     Razorpay: new (options: Record<string, any>) => { open(): void }
+    fbq?: (...args: unknown[]) => void
   }
 }
 
@@ -34,6 +35,24 @@ export default function CheckoutPage() {
     script.async = true
     document.body.appendChild(script)
     return () => { document.body.removeChild(script) }
+  }, [])
+
+  useEffect(() => {
+    if (items.length === 0) return
+    if (window.fbq) {
+      window.fbq("track", "InitiateCheckout", {
+        content_ids: items.map((i) => i.id),
+        num_items: items.length,
+        value: total,
+        currency: "INR",
+      })
+    }
+    fetch("/api/analytics", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eventType: "checkout", productId: "checkout" }),
+    }).catch(() => {})
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const grandTotal = total + SHIPPING
@@ -85,6 +104,15 @@ export default function CheckoutPage() {
           })
           const verifyData = await verifyRes.json()
           if (!verifyRes.ok) { setError(verifyData.error || "Payment verification failed."); setLoading(false); return }
+          if (window.fbq) {
+            window.fbq("track", "Purchase", {
+              content_ids: orderItems.map((i) => i.id),
+              content_type: "product",
+              num_items: orderItems.length,
+              value: grandTotal,
+              currency: "INR",
+            })
+          }
           clearCart()
           router.push(`/order-confirmation?id=${verifyData.orderId}`)
         },

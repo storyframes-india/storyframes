@@ -3,20 +3,14 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import Image from "next/image"
 import { useCart } from "@/context/CartContext"
 
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-3">
-      <svg width="40" height="32" viewBox="0 0 48 40" fill="none" aria-hidden="true">
-        {/* Top-left bracket — rounded inner corner */}
-        <path d="M21 4 L8 4 Q4 4 4 8 L4 21" stroke="#2C2825" strokeWidth="2.5" strokeLinecap="round" />
-        {/* Bottom-right bracket — rounded inner corner */}
-        <path d="M27 36 L40 36 Q44 36 44 32 L44 19" stroke="#2C2825" strokeWidth="2.5" strokeLinecap="round" />
-        {/* Amber dot at top-right of the frame */}
-        <circle cx="27" cy="4" r="3.8" fill="#C9933A" />
-      </svg>
-      <span style={{ fontFamily: "var(--font-dm-sans)" }} className="text-[15px] font-light tracking-wide text-[var(--ink)]">
+    <Link href="/" className="flex items-center gap-1">
+      <Image src="/logo-icon.png" alt="" width={498} height={474} className="h-16 w-auto" aria-hidden="true" />
+      <span style={{ fontFamily: "var(--font-dm-sans)" }} className="text-[22px] font-light tracking-wide text-[var(--ink)]">
         Story<strong className="font-bold">Frames</strong>
       </span>
     </Link>
@@ -24,7 +18,9 @@ function Logo() {
 }
 
 const NAV_LINKS = [
+  { href: "/", label: "Home" },
   { href: "/collection", label: "Collection" },
+  { href: "/customize", label: "Customize" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ]
@@ -126,12 +122,6 @@ export default function Navbar() {
               {label}
             </Link>
           ))}
-          <Link
-            href="/collection"
-            className="bg-[var(--ink)] text-[var(--bg)] text-[13px] font-medium tracking-[0.05em] uppercase px-5 py-3 rounded-full text-center"
-          >
-            Shop Now
-          </Link>
           <button
             onClick={() => { openCart(); setOpen(false) }}
             className="flex items-center gap-2 text-[13px] uppercase tracking-[0.09em] text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
@@ -143,6 +133,12 @@ export default function Navbar() {
               </span>
             )}
           </button>
+          <Link
+            href="/collection"
+            className="bg-[var(--ink)] text-[var(--bg)] text-[13px] font-medium tracking-[0.05em] uppercase px-5 py-3 rounded-full text-center"
+          >
+            Shop Now
+          </Link>
         </div>
       )}
     </header>
