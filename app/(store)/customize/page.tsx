@@ -462,7 +462,7 @@ export default function CustomizePage() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {SIZES.map((s) => {
-                    const isSelected = selectedSize.id === s.id
+                    const isSelected = frameChosen && selectedSize.id === s.id
                     const { fw, fh } = scaledFrame(s.w, s.h, 56)
                     return (
                       <button
