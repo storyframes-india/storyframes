@@ -552,6 +552,11 @@ export default function CustomizePage() {
                   </div>
                 )}
 
+                <div>
+                  <p className="text-[12px] uppercase tracking-[0.09em] font-medium text-[var(--muted)] mb-3">
+                    {frameChosen ? "Frame size selected" : "Select a frame size"}
+                  </p>
+                </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {SIZES.map((s) => {
                     const isSelected = frameChosen && selectedSize.id === s.id
