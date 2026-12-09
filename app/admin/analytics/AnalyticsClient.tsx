@@ -6,12 +6,31 @@ import type { Product } from "@/types"
 type Event = { eventType: "view" | "click" | "add_to_cart" | "visitor" | "checkout"; productId: string; timestamp: string }
 type Order = { id: string; items: { id: string; name: string; price: number; quantity: number }[]; subtotal: number; status: string; createdAt: string }
 
-const RANGES = [
-  { label: "Last 7 days", days: 7 },
-  { label: "Last 30 days", days: 30 },
-  { label: "Last 365 days", days: 365 },
-  { label: "All time", days: 0 },
+type RangeType = "today" | "yesterday" | "days"
+const RANGES: { label: string; type: RangeType; days?: number }[] = [
+  { label: "Today",        type: "today" },
+  { label: "Yesterday",    type: "yesterday" },
+  { label: "Last 7 days",  type: "days", days: 7 },
+  { label: "Last 30 days", type: "days", days: 30 },
+  { label: "Last 365 days",type: "days", days: 365 },
+  { label: "All time",     type: "days", days: 0 },
 ]
+
+function getDateRange(range: typeof RANGES[0]): { from: Date; to: Date } {
+  const now = new Date()
+  if (range.type === "today") {
+    const from = new Date(now); from.setHours(0, 0, 0, 0)
+    return { from, to: now }
+  }
+  if (range.type === "yesterday") {
+    const from = new Date(now); from.setDate(from.getDate() - 1); from.setHours(0, 0, 0, 0)
+    const to = new Date(now); to.setHours(0, 0, 0, 0); to.setTime(to.getTime() - 1)
+    return { from, to }
+  }
+  const days = range.days!
+  const from = days === 0 ? new Date(0) : new Date(now.getTime() - days * 86400000)
+  return { from, to: now }
+}
 
 const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
   confirmed:  { bg: "#e8f5e9", color: "#2e7d32" },
@@ -19,13 +38,6 @@ const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
   shipped:    { bg: "#e3f2fd", color: "#1565c0" },
   delivered:  { bg: "#f3e5f5", color: "#6a1b9a" },
   cancelled:  { bg: "#ffebee", color: "#b71c1c" },
-}
-
-function cutoff(days: number) {
-  if (days === 0) return new Date(0)
-  const d = new Date()
-  d.setDate(d.getDate() - days)
-  return d
 }
 
 export default function AnalyticsClient({
@@ -39,14 +51,14 @@ export default function AnalyticsClient({
 }) {
   const [rangeIdx, setRangeIdx] = useState(0)
   const range = RANGES[rangeIdx]
-  const from = cutoff(range.days)
+  const { from, to } = useMemo(() => getDateRange(range), [rangeIdx])
 
   const filteredEvents = useMemo(
-    () => events.filter((e) => new Date(e.timestamp) >= from),
+    () => events.filter((e) => { const d = new Date(e.timestamp); return d >= from && d <= to }),
     [events, rangeIdx]
   )
   const filteredOrders = useMemo(
-    () => orders.filter((o) => new Date(o.createdAt) >= from),
+    () => orders.filter((o) => { const d = new Date(o.createdAt); return d >= from && d <= to }),
     [orders, rangeIdx]
   )
 
@@ -89,23 +101,41 @@ export default function AnalyticsClient({
     })).sort((a, b) => b.revenue - a.revenue)
   }, [products, filteredEvents, filteredOrders])
 
-  // Revenue chart — per day over selected range (max 30 bars; for 365d group by week)
+  // Revenue chart — hourly for today/yesterday, daily/weekly for longer ranges
   const chartData = useMemo(() => {
-    const days = range.days === 0 ? 30 : range.days
-    const groupByWeek = days > 60
     const slots: { label: string; dateStr: string; revenue: number; orders: number }[] = []
 
+    if (range.type === "today" || range.type === "yesterday") {
+      const baseDate = range.type === "yesterday"
+        ? new Date(new Date().setDate(new Date().getDate() - 1))
+        : new Date()
+      const nowHour = range.type === "today" ? new Date().getHours() : 23
+      for (let h = 0; h <= nowHour; h++) {
+        const slotStart = new Date(baseDate); slotStart.setHours(h, 0, 0, 0)
+        const slotEnd   = new Date(baseDate); slotEnd.setHours(h, 59, 59, 999)
+        const hourOrders = filteredOrders.filter((o) => {
+          const d = new Date(o.createdAt); return d >= slotStart && d <= slotEnd
+        })
+        slots.push({
+          label: `${h}:00`,
+          dateStr: `${baseDate.toISOString().slice(0, 10)}-h${h}`,
+          revenue: hourOrders.reduce((s, o) => s + (o.subtotal || 0), 0),
+          orders: hourOrders.length,
+        })
+      }
+      return slots
+    }
+
+    const days = range.days === 0 ? 30 : range.days!
+    const groupByWeek = days > 60
+
     if (groupByWeek) {
-      // Weekly buckets for last ~52 weeks
       const weeks = Math.ceil(days / 7)
       for (let i = weeks - 1; i >= 0; i--) {
         const end = new Date(); end.setDate(end.getDate() - i * 7)
         const start = new Date(end); start.setDate(start.getDate() - 6)
         const label = end.toLocaleDateString("en-IN", { day: "numeric", month: "short" })
-        const weekOrders = filteredOrders.filter((o) => {
-          const d = new Date(o.createdAt)
-          return d >= start && d <= end
-        })
+        const weekOrders = filteredOrders.filter((o) => { const d = new Date(o.createdAt); return d >= start && d <= end })
         slots.push({ label, dateStr: end.toISOString().slice(0, 10), revenue: weekOrders.reduce((s, o) => s + (o.subtotal || 0), 0), orders: weekOrders.length })
       }
     } else {
