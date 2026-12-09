@@ -75,6 +75,7 @@ export default function CustomizePage() {
   const [imagePosition, setImagePosition] = useState({ x: 50, y: 50 })
   const [showDragHint, setShowDragHint] = useState(true)
   const [imageScale, setImageScale] = useState(1.0)
+  const [frameChosen, setFrameChosen] = useState(false)
   const [imgNatural, setImgNatural] = useState<{ w: number; h: number } | null>(null)
 
   useEffect(() => {
@@ -268,7 +269,7 @@ export default function CustomizePage() {
         <div className="flex flex-col gap-5">
 
           {/* ── Step 1: Upload ── */}
-          <StepCard number={1} title="Upload Your Photo" done={!!imageUrl} active={step === 1} onEdit={() => setStep(1)}>
+          <StepCard number={1} title="Upload Your Photo" done={!!imageUrl} active={step === 1} onEdit={() => { setStep(1); setFrameChosen(false) }}>
             {step === 1 ? (
               <div
                 className="relative border-2 border-dashed rounded-2xl p-10 flex flex-col items-center justify-center gap-4 cursor-pointer transition-colors hover:border-[var(--gold)]"
@@ -466,7 +467,7 @@ export default function CustomizePage() {
                     return (
                       <button
                         key={s.id}
-                        onClick={() => { setSelectedSize(s); selectedSizeRef.current = s; applyScale(1.0); setImagePosition({ x: 50, y: 50 }) }}
+                        onClick={() => { setSelectedSize(s); selectedSizeRef.current = s; applyScale(1.0); setImagePosition({ x: 50, y: 50 }); setFrameChosen(true) }}
                         className="relative flex flex-col items-center gap-3 p-3 rounded-xl transition-all"
                         style={{
                           border: isSelected ? "2px solid var(--gold)" : "2px solid var(--border)",
@@ -629,7 +630,7 @@ export default function CustomizePage() {
       <div
         className="fixed bottom-0 left-0 right-0 z-50"
         style={{
-          transform: step === 2 ? "translateY(0)" : "translateY(110%)",
+          transform: step === 2 && frameChosen ? "translateY(0)" : "translateY(110%)",
           transition: "transform 0.3s cubic-bezier(0.4,0,0.2,1)",
           background: "var(--bg)",
           borderTop: "1px solid var(--border)",
