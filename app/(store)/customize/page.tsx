@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { upload } from "@vercel/blob/client"
 
 declare global {
   interface Window {
@@ -167,7 +168,7 @@ export default function CustomizePage() {
 
   const getPrice = (id: string, fallback: number) => prices[id] ?? fallback
 
-  const handleFile = (file: File) => {
+  const handleFile = async (file: File) => {
     if (!file.type.startsWith("image/")) {
       setUploadError("Please upload an image (JPG, PNG, WebP, etc.)")
       return
@@ -183,45 +184,31 @@ export default function CustomizePage() {
     setImgNatural(null)
     setShowDragHint(true)
 
-    const fd = new FormData()
-    fd.append("file", file)
-    const xhr = new XMLHttpRequest()
-    xhr.open("POST", "/api/upload")
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) setUploadProgress(Math.round((e.loaded / e.total) * 100))
-    }
-    xhr.onload = () => {
+    try {
+      const filename = `custom/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`
+      const blob = await upload(filename, file, {
+        access: "public",
+        handleUploadUrl: "/api/upload-url",
+        onUploadProgress: ({ percentage }) => {
+          setUploadProgress(Math.round(percentage))
+        },
+      })
       setUploading(false)
       setUploadProgress(0)
-      try {
-        const data = JSON.parse(xhr.responseText)
-        if (data.url) {
-          setImageUrl(data.url)
-          setStep(2)
-          if (window.fbq) window.fbq("track", "ViewContent", { content_name: "Custom Frame", content_type: "product", currency: "INR" })
-        } else {
-          setUploadError(data.error || `Upload failed (${xhr.status}). Please try again.`)
-          setImagePreview("")
-        }
-      } catch {
-        setUploadError(`Upload failed (${xhr.status}). Please try again.`)
-        setImagePreview("")
+      setImageUrl(blob.url)
+      setStep(2)
+      if (window.fbq) window.fbq("track", "ViewContent", { content_name: "Custom Frame", content_type: "product", currency: "INR" })
+    } catch (err) {
+      setUploading(false)
+      setUploadProgress(0)
+      const msg = err instanceof Error ? err.message : ""
+      if (msg.toLowerCase().includes("network") || msg.toLowerCase().includes("fetch")) {
+        setUploadError("Network error — check your connection and try again.")
+      } else {
+        setUploadError("Upload failed. Please try again.")
       }
-    }
-    xhr.onerror = () => {
-      setUploading(false)
-      setUploadProgress(0)
-      setUploadError("Network error — check your connection and try again.")
       setImagePreview("")
     }
-    xhr.ontimeout = () => {
-      setUploading(false)
-      setUploadProgress(0)
-      setUploadError("Upload timed out. The file may be too large or your connection too slow.")
-      setImagePreview("")
-    }
-    xhr.timeout = 300000
-    xhr.send(fd)
   }
 
   const handleDrop = (e: React.DragEvent) => {
