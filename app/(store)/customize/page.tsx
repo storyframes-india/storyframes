@@ -8,6 +8,7 @@ declare global {
   interface Window {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     Razorpay: new (options: Record<string, any>) => { open(): void }
+    fbq?: (...args: unknown[]) => void
   }
 }
 
@@ -197,6 +198,7 @@ export default function CustomizePage() {
         if (data.url) {
           setImageUrl(data.url)
           setStep(2)
+          if (window.fbq) window.fbq("track", "ViewContent", { content_name: "Custom Frame", content_type: "product", currency: "INR" })
         } else {
           setUploadError(data.error || `Upload failed (${xhr.status}). Please try again.`)
           setImagePreview("")
@@ -284,6 +286,7 @@ export default function CustomizePage() {
           })
           const verifyData = await verifyRes.json()
           if (!verifyRes.ok) { setPayError(verifyData.error || "Payment verification failed."); setSubmitting(false); return }
+          if (window.fbq) window.fbq("track", "Purchase", { value: amount, currency: "INR", content_name: "Custom Frame", content_ids: [selectedSize.id] })
           setOrderId(verifyData.orderId)
           setStep("done")
           setSubmitting(false)
@@ -814,7 +817,7 @@ export default function CustomizePage() {
             <p className="text-[11px] text-[var(--muted)]">₹{getPrice(selectedSize.id, selectedSize.price).toLocaleString("en-IN")}</p>
           </div>
           <button
-            onClick={() => setStep(3)}
+            onClick={() => { setStep(3); if (window.fbq) window.fbq("track", "InitiateCheckout", { content_name: "Custom Frame", value: getPrice(selectedSize.id, selectedSize.price), currency: "INR" }) }}
             className="flex-shrink-0 bg-[var(--ink)] text-[var(--bg)] text-[13px] font-medium tracking-[0.04em] uppercase px-7 py-3 rounded-full hover:opacity-70 transition-opacity"
           >
             Continue →
