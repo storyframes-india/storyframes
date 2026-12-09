@@ -537,17 +537,7 @@ export default function CustomizePage() {
                   })}
                 </div>
 
-                {step === 2 && (
-                  <>
-                    <button
-                      onClick={() => setStep(3)}
-                      className="mt-5 w-full bg-[var(--ink)] text-[var(--bg)] text-[13px] font-medium tracking-[0.04em] uppercase py-3.5 rounded-full hover:opacity-70 transition-opacity"
-                    >
-                      Continue
-                    </button>
-                    <DesignQueryContact />
-                  </>
-                )}
+                {step === 2 && <DesignQueryContact />}
               </>
             )}
           </StepCard>
@@ -634,6 +624,33 @@ export default function CustomizePage() {
         </div>
 
       </div>
+
+      {/* Sticky bottom Continue bar — slides up when frame size step is active */}
+      <div
+        className="fixed bottom-0 left-0 right-0 z-50"
+        style={{
+          transform: step === 2 ? "translateY(0)" : "translateY(110%)",
+          transition: "transform 0.3s cubic-bezier(0.4,0,0.2,1)",
+          background: "var(--bg)",
+          borderTop: "1px solid var(--border)",
+          boxShadow: "0 -6px 24px rgba(0,0,0,0.09)",
+          paddingBottom: "env(safe-area-inset-bottom, 0px)",
+        }}
+      >
+        <div className="max-w-5xl mx-auto px-6 py-3.5 flex items-center gap-4">
+          <div className="flex-1 min-w-0">
+            <p className="text-[13px] font-semibold text-[var(--ink)] truncate">{selectedSize.label} inches</p>
+            <p className="text-[11px] text-[var(--muted)]">₹{getPrice(selectedSize.id, selectedSize.price).toLocaleString("en-IN")}</p>
+          </div>
+          <button
+            onClick={() => setStep(3)}
+            className="flex-shrink-0 bg-[var(--ink)] text-[var(--bg)] text-[13px] font-medium tracking-[0.04em] uppercase px-7 py-3 rounded-full hover:opacity-70 transition-opacity"
+          >
+            Continue →
+          </button>
+        </div>
+      </div>
+
     </div>
   )
 }
